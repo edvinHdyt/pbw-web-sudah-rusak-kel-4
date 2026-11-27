@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Roles;
 use App\Models\User;
+use App\Models\UserRoles;
+use App\Models\Users;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use PhpParser\Node\Stmt\TryCatch;
 
 class RegisteredUserController extends Controller
 {
@@ -28,11 +32,11 @@ class RegisteredUserController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request)
     {
         $request->validate([
-            'name'       => ['required', 'string', 'max:255'],
-            'no_telepon' => ['required', 'string', 'max:20'],
+            'nama'       => ['required', 'string', 'max:255'],
+            'no_telpon' => ['required', 'string', 'max:20'],
             'email'      => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'alamat'     => ['required', 'string'],
             'password'   => ['required', 'confirmed', Rules\Password::defaults()],
@@ -40,17 +44,35 @@ class RegisteredUserController extends Controller
             'email.unique'      => 'Akun dengan email ini sudah terdaftar.',
         ]);
 
-        $user = User::create([
-            'name'       => $request->name,
-            'no_telepon' => $request->no_telepon,
-            'email'      => $request->email,
-            'alamat'     => $request->alamat,
-            'password'   => Hash::make($request->password),
-        ]);
+        try {
+            $user = User::create([
+                'nama' => $request->nama,
+                'email' => $request->email,
+                "alamat" => $request->alamat,
+                "no_telpon" => $request->no_telpon,
+                'password' => Hash::make($request->password),
+            ]);
 
-        event(new Registered($user));
-        Auth::login($user);
+            $dataRole = Roles::where("nama_role", "admin")->get();
+            $idRole = "";
 
-        return redirect(route('dashboard', absolute: false));
+            foreach ($dataRole as $key => $val) {
+                $idRole = $val->id_roles;
+            }
+
+            UserRoles::create([
+                'id_user' => $user->id_user,
+                'id_role' => $idRole
+            ]);
+
+            event(new Registered($user));
+
+            Auth::login($user);
+
+            return redirect()->intended('/admin');
+        } catch (\Throwable $th) {
+            return back()->with('error', $th->getMessage());
+        }
+
     }
 }
