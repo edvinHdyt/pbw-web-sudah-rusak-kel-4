@@ -41,4 +41,9 @@ class Device extends Model
     public function merk() {
         return $this->belongsTo(Merk::class, 'id_merk', 'id_merk');
     }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class, 'id_device', 'id_device');
+    }
 }
