@@ -19,6 +19,11 @@ class DeviceResource extends Resource
 
     protected static ?string $navigationLabel = 'Device Master';
 
+    public static function canViewAny(): bool
+{
+    return auth()->user()?->hasRole('superadmin') ?? false;
+}
+
     public static function form(Form $form): Form
     {
         return $form
