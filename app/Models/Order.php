@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+
+class Order extends Model
+{
+    use HasUuids;
+
+    protected $table = 'orders';
+    protected $primaryKey = 'id_order';
+    public $incrementing = false;
+    protected $keyType = 'string';
+
+    protected $fillable = [
+        'id_teknisi', 'id_device', 'id_jenis_service', 'id_status', 'id_tipe_pengiriman',
+        'harga_akhir', 'keluhan', 'masalah_ditemukan', 'tanggal_order',
+        'alamat', 'nomor_telpon', 'nama_customers',
+    ];
+
+    protected $casts = [
+        'tanggal_order' => 'date',
+    ];
+
+    public function uniqueIds(): array
+    {
+        return ['id_order'];
+    }
+
+    public function teknisi()
+    {
+        return $this->belongsTo(User::class, 'id_teknisi', 'id_user');
+    }
+
+    public function device()
+    {
+        return $this->belongsTo(Device::class, 'id_device', 'id_device');
+    }
+
+    public function service()
+    {
+        return $this->belongsTo(JenisService::class, 'id_jenis_service', 'id_jenis_service');
+    }
+
+    public function status()
+    {
+        return $this->belongsTo(StatusOrder::class, 'id_status', 'id_status_order');
+    }
+
+    public function tipePengiriman()
+    {
+        return $this->belongsTo(TipePengiriman::class, 'id_tipe_pengiriman', 'id_tipe_pengiriman');
+    }
+}

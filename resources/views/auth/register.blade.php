@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <div class="mb-6 text-center mx-auto scale-[0.80]">
+    <div class="mb-6 text-center mx-auto scale-[0.70]">
         <h1 class="text-3xl font-bold tracking-normal text-black">SudahRusak</h1>
         @if (session('status'))
             <p class="text-sm text-black mt-2">Silahkan verifikasi email anda!</p>
@@ -9,9 +9,8 @@
     <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-1.5">
         @csrf
 
-        <!-- Nama Lengkap -->
         <div>
-            <label for="nama" class="block text-sm font-normal text-black mb-1">
+            <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">
                 Nama Lengkap
             </label>
             <input id="nama"
@@ -25,9 +24,8 @@
             <x-input-error :messages="$errors->get('nama')" class="mt-1" />
         </div>
 
-        <!-- No telepon -->
         <div>
-            <label for="no_telpon" class="block text-sm font-normal text-black mb-1">
+            <label for="no_telpon" class="block text-sm font-medium text-gray-700 mb-1">
                 No telepon
             </label>
             <input id="no_telpon"
