@@ -77,4 +77,13 @@ class DeviceResource extends Resource
             'edit' => Pages\EditDevice::route('/{record}/edit'),
         ];
     }
+
+    public static function canCreate(): bool {
+        return auth()->user()?->hasRole('Super Admin') ?? false;
+    }
+    
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->email === 'suadmin@gmail.com';
+    }
 }
