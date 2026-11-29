@@ -1,17 +1,16 @@
 <x-guest-layout>
-    <div class="mb-6 text-center">
+    <div class="mb-6 text-center mx-auto scale-[0.70]">
         <h1 class="text-3xl font-bold tracking-normal text-black">SudahRusak</h1>
         @if (session('status'))
             <p class="text-sm text-black mt-2">Silahkan verifikasi email anda!</p>
         @endif
     </div>
 
-    <form method="POST" action="{{ route('register') }}" class="space-y-3.5">
+    <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-1.5">
         @csrf
 
-        <!-- Nama Lengkap -->
         <div>
-            <label for="nama" class="block text-sm font-normal text-black mb-1">
+            <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">
                 Nama Lengkap
             </label>
             <input id="nama"
@@ -21,13 +20,12 @@
                    required
                    autofocus
                    autocomplete="name"
-                   class="block w-full rounded-[4px] border border-[#7F7F7F] bg-white px-3 py-2 text-sm text-black shadow-[0_1px_2px_rgba(0,0,0,0.15)] focus:border-black focus:outline-none focus:ring-0" />
+                   class="block mt-1 w-full text-sm py-1.5 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" />
             <x-input-error :messages="$errors->get('nama')" class="mt-1" />
         </div>
 
-        <!-- No telepon -->
         <div>
-            <label for="no_telpon" class="block text-sm font-normal text-black mb-1">
+            <label for="no_telpon" class="block text-sm font-medium text-gray-700 mb-1">
                 No telepon
             </label>
             <input id="no_telpon"
@@ -35,15 +33,16 @@
                    name="no_telpon"
                    value="{{ old('no_telpon') }}"
                    autocomplete="tel"
-                   class="block w-full rounded-[4px] border border-[#7F7F7F] bg-white px-3 py-2 text-sm text-black shadow-[0_1px_2px_rgba(0,0,0,0.15)] focus:border-black focus:outline-none focus:ring-0" />
+                   class="block mt-1 w-full text-sm py-1.5 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" />
             <x-input-error :messages="$errors->get('no_telpon')" class="mt-1" />
         </div>
 
-        <div class="bg-white shadow mt-4">
-            <x-input-label for="email" value="Email" />
-            <x-text-input id="email"
-                class="block mt-1 w-full {{ $errors->has('email') ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : '' }}"
-                type="email" name="email" :value="old('email')" required autocomplete="username" />
+        <div>
+        <x-input-label for="email" value="Email" class="mb-1" />
+
+        <x-text-input id="email"
+            class="block !mt-0 !h-9 w-full text-sm !py-1.5 {{ $errors->has('email') ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : '' }}"
+            type="email" name="email" :value="old('email')" required autocomplete="username" />
 
             @error('email')
                 <div class="mt-2 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
@@ -71,16 +70,16 @@
                    value="{{ old('alamat') }}"
                    required
                    autocomplete="street-address"
-                   class="block w-full rounded-[4px] border border-[#7F7F7F] bg-white px-3 py-2 text-sm text-black shadow-[0_1px_2px_rgba(0,0,0,0.15)] focus:border-black focus:outline-none focus:ring-0" />
+                   class="block mt-1 w-full text-sm py-1.5 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" />
             <x-input-error :messages="$errors->get('alamat')" class="mt-1" />
         </div>
 
 
-    <div class="bg-white shadow mt-4" x-data="{ show: false }">
+    <div class="" x-data="{ show: false }">
         <x-input-label for="password" value="Kata Sandi" />
 
         <div class="relative mt-1">
-            <x-text-input id="password" class="block w-full pr-10"
+        <x-text-input id="password" class="block mt-1 w-full text-sm py-1.5 pr-10"
                 type="password"
                 x-bind:type="show ? 'text' : 'password'"
                 name="password" required autocomplete="new-password" />
@@ -101,11 +100,11 @@
         <x-input-error :messages="$errors->get('password')" class="mt-2" />
     </div>
 
-    <div class="bg-white shadow mt-4" x-data="{ show: false }">
+    <div class="" x-data="{ show: false }">
         <x-input-label for="password_confirmation" value="Konfirmasi Kata Sandi" />
 
         <div class="relative mt-1">
-            <x-text-input id="password_confirmation" class="block w-full pr-10"
+        <x-text-input id="password_confirmation" class="block mt-1 w-full text-sm py-1.5 pr-10"
                 type="password"
                 x-bind:type="show ? 'text' : 'password'"
                 name="password_confirmation" required autocomplete="new-password" />

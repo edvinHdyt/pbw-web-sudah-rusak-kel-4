@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             ServiceSeeder::class,
+            PesananMasterSeeder::class,
         ]);
 
         // Create test user if not exists
