@@ -21,7 +21,7 @@ class DeviceResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasRole('superadmin') ?? false;
+        return auth()->user()?->hasRole('Super Admin') ?? false;
     }
 
     public static function form(Form $form): Form
