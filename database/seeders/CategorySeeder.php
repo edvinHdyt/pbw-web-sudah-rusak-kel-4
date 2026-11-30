@@ -15,7 +15,7 @@ class CategorySeeder extends Seeder
                 'deskripsi' => 'Perangkat komputer portabel',
             ],
             [
-                'nama_category' => 'Desktop',
+                'nama_category' => 'PC',
                 'deskripsi' => 'Perangkat komputer meja',
             ],
             [
