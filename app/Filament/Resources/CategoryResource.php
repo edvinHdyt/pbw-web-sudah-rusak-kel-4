@@ -16,7 +16,7 @@ class CategoryResource extends Resource
 
     protected static ?int $navigationSort = 2;
     protected static ?string $navigationIcon   = 'heroicon-o-list-bullet';
-    protected static ?string $navigationGroup  = 'Master Menu';
+    protected static ?string $navigationGroup  = 'Menu Master';
     protected static ?string $navigationLabel  = 'Kategori Master';
     protected static ?string $modelLabel       = 'Kategori';
     protected static ?string $pluralModelLabel = 'Kategori Master';

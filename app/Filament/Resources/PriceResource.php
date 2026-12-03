@@ -15,7 +15,7 @@ class PriceResource extends Resource
     protected static ?string $model = Price::class;
 
     protected static ?int $navigationSort = 1;
-    protected static ?string $navigationGroup  = 'Master Menu';
+    protected static ?string $navigationGroup  = 'Menu Master';
     protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
 
     protected static ?string $navigationLabel = 'Harga Master';

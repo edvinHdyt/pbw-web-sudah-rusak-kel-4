@@ -15,7 +15,7 @@ class MerkResource extends Resource
     protected static ?string $model = Merk::class;
 
     protected static ?int $navigationSort = 3;
-    protected static ?string $navigationGroup = 'Master Menu';
+    protected static ?string $navigationGroup = 'Menu Master';
 
     protected static ?string $navigationIcon = 'heroicon-o-tag';
 

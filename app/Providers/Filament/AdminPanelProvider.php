@@ -32,7 +32,7 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Amber,
             ])
             ->navigationGroups([
-                NavigationGroup::make('Master Menu')
+                NavigationGroup::make('Menu Master')
                     ->collapsible(),
             ])
             ->defaultThemeMode(\Filament\Enums\ThemeMode::Light)
