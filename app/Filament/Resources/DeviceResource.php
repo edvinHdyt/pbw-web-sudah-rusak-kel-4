@@ -14,6 +14,7 @@ class DeviceResource extends Resource
 {
     protected static ?string $model = Device::class;
 
+    protected static ?int $navigationSort = 4;
     protected static ?string $navigationGroup  = 'Master Menu';
     protected static ?string $navigationIcon = 'heroicon-o-computer-desktop';
 

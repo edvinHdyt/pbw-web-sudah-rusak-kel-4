@@ -14,12 +14,12 @@ class CategoryResource extends Resource
 {
     protected static ?string $model = Category::class;
 
+    protected static ?int $navigationSort = 2;
     protected static ?string $navigationIcon   = 'heroicon-o-list-bullet';
     protected static ?string $navigationGroup  = 'Master Menu';
     protected static ?string $navigationLabel  = 'Kategori Master';
     protected static ?string $modelLabel       = 'Kategori';
     protected static ?string $pluralModelLabel = 'Kategori Master';
-    protected static ?int    $navigationSort   = 1;
 
     public static function form(Form $form): Form
     {

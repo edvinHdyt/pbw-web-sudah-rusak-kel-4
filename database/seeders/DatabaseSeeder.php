@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        
+
         $this->call([
             RoleSeeder::class,
             ServiceSeeder::class,
@@ -88,5 +88,11 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+
+        $this->call([
+            StatusTeknisiSeeder::class,
+            TeknisiSeeder::class,
+        ]);
     }
 }
