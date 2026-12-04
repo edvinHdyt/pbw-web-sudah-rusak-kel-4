@@ -16,9 +16,9 @@ class Order extends Model
     protected $keyType = 'string';
 
     protected $fillable = [
-        'id_teknisi', 'id_device', 'id_jenis_service', 'id_status', 'id_tipe_pengiriman',
+        'id_teknisi', 'id_device', 'id_status', 'id_tipe_pengiriman',
         'harga_akhir', 'keluhan', 'masalah_ditemukan', 'tanggal_order',
-        'alamat', 'nomor_telpon', 'nama_customers',
+        'alamat', 'nomor_telpon', 'nama_customers', 'no_resi',
     ];
 
     protected $casts = [
@@ -40,18 +40,26 @@ class Order extends Model
         return $this->belongsTo(Device::class, 'id_device', 'id_device');
     }
 
-    public function service()
-    {
-        return $this->belongsTo(JenisService::class, 'id_jenis_service', 'id_jenis_service');
-    }
-
     public function status()
     {
         return $this->belongsTo(StatusOrder::class, 'id_status', 'id_status_order');
     }
 
-    public function tipePengiriman()
+    public function ShippingType()
     {
-        return $this->belongsTo(TipePengiriman::class, 'id_tipe_pengiriman', 'id_tipe_pengiriman');
+        return $this->belongsTo(ShippingType::class, 'id_tipe_pengiriman', 'id_tipe_pengiriman');
+    }
+
+    protected static function booted(): void
+    {
+    static::creating(function (Order $order) {
+        $resi = strtoupper(substr($order->getKey(), 0, 8));
+
+        while (static::where('no_resi', $resi)->exists()) {
+            $resi = strtoupper(substr($order->getKey(), 0, 6)) . random_int(10, 99);
+        }
+
+        $order->no_resi = $resi;
+    });
     }
 }

@@ -11,10 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tipe_pengirimans', function (Blueprint $table) {
-            $table->uuid('id_tipe_pengiriman')->primary();
-            $table->string('nama_tipe_pengiriman');
-            $table->timestamps();
+        Schema::table('orders', function (Blueprint $table) {
+            $table->string('no_resi', 20)->nullable()->unique()->after('id_order');
         });
     }
 
@@ -23,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('tipe_pengirimen');
+        Schema::table('orders', function (Blueprint $table) {
+            $table->dropColumn('no_resi');
+        });
     }
 };

@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Filament\Resources\PesananResource\Pages;
+namespace App\Filament\Resources\OrderResource\Pages;
 
-use App\Filament\Resources\PesananResource;
+use App\Filament\Resources\OrderResource;
 use Filament\Resources\Pages\CreateRecord;
 
-class CreatePesanan extends CreateRecord
+class CreateOrder extends CreateRecord
 {
-    protected static string $resource = PesananResource::class;
+    protected static string $resource = OrderResource::class;
 
     protected static ?string $title = 'Pesanan Baru';
 

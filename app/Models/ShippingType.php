@@ -5,11 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
-class TipePengiriman extends Model
+class ShippingType extends Model
 {
     use HasUuids;
 
-    protected $table = 'tipe_pengirimans';
+    protected $table = 'shipping_type';
     protected $primaryKey = 'id_tipe_pengiriman';
     public $incrementing = false;
     protected $keyType = 'string';

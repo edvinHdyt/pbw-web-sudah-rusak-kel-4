@@ -71,8 +71,7 @@ class CategoryResource extends Resource
         ];
     }
 
-    public static function canViewAny(): bool
-    {
-        return auth()->user()?->email === 'suadmin@gmail.com';
+    public static function canCreate(): bool {
+        return auth()->user()?->hasRole('Super Admin') ?? false;
     }
 }
