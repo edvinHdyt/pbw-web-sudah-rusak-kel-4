@@ -21,6 +21,11 @@ class CategoryResource extends Resource
     protected static ?string $pluralModelLabel = 'Kategori Master';
     protected static ?int    $navigationSort   = 1;
 
+    protected static function isSuperAdmin(): bool
+    {
+        return auth()->user()?->roles->contains('nama_role', 'Super Admin') ?? false;
+    }
+    
     public static function form(Form $form): Form
     {
         return $form->schema([
@@ -71,7 +76,8 @@ class CategoryResource extends Resource
         ];
     }
 
-    public static function canCreate(): bool {
-        return auth()->user()?->hasRole('Super Admin') ?? false;
+    public static function canViewAny(): bool
+    {
+        return self::isSuperAdmin();
     }
 }
