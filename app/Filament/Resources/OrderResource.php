@@ -212,7 +212,10 @@ class OrderResource extends Resource
                 Tables\Actions\DeleteAction::make()
                     ->label('Hapus')
                     ->visible(fn () => ! self::isTeknisi())
-                    ->after(fn(Order $record) => self::resetTeknisiStatus($record)),
+                    ->after(fn(Order $record) => self::resetTeknisiStatus($record))
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal'),
                 Tables\Actions\EditAction::make()->label('Edit'),
             ])
             ->defaultSort('created_at', 'desc')

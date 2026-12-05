@@ -69,25 +69,43 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        if (!User::where('email', 'teknisi@gmail.com')->exists()) {
-            $user = User::create([
-                'nama' => 'Karsa',
-                'email' => 'teknisi@gmail.com',
-                'password' => Hash::make('password'),
-                'no_telpon' => '081234567890',
-                'alamat' => 'Bekasi',
-                'email_verified_at' => Date::now()
-            ]);
+        $teknisi = [
+            [
+                'name' => 'karsa',
+                'emai' => 'teknisi'
+            ],
+             [
+                'name' => 'kyra',
+                'emai' => 'kyra'
+            ],
+             [
+                'name' => 'hasim',
+                'emai' => 'hasim'
+            ],
+        ];
 
-            // Assign admin role to test user
-            $adminRole = Roles::where('nama_role', 'Teknisi')->first();
-            if ($adminRole) {
-                UserRoles::create([
-                    'id_user' => $user->id_user,
-                    'id_role' => $adminRole->id_roles,
+        foreach ($teknisi as $key => $value) {
+            if (!User::where('email', $value['emai'].'@gmail.com')->exists()) {
+                $user = User::create([
+                    'nama' => $value['name'],
+                    'email' => $value['emai'].'@gmail.com',
+                    'password' => Hash::make('password'),
+                    'no_telpon' => '081234567890',
+                    'alamat' => 'Bekasi',
+                    'email_verified_at' => Date::now()
                 ]);
+
+                // Assign admin role to test user
+                $adminRole = Roles::where('nama_role', 'Teknisi')->first();
+                if ($adminRole) {
+                    UserRoles::create([
+                        'id_user' => $user->id_user,
+                        'id_role' => $adminRole->id_roles,
+                    ]);
+                }
             }
         }
+
 
 
         $this->call([

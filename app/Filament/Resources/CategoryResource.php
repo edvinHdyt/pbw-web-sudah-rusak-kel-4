@@ -25,7 +25,7 @@ class CategoryResource extends Resource
     {
         return auth()->user()?->roles->contains('nama_role', 'Super Admin') ?? false;
     }
-    
+
     public static function form(Form $form): Form
     {
         return $form->schema([
@@ -61,6 +61,9 @@ class CategoryResource extends Resource
                 Tables\Actions\DeleteAction::make()
                     ->iconButton()
                     ->modalHeading('Hapus Kategori')
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal')
                     ->successNotificationTitle('Kategori berhasil dihapus'),
             ])
             ->defaultSort('created_at', 'asc')

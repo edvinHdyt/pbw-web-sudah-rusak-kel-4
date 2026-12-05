@@ -13,7 +13,10 @@ class EditMerk extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            Actions\DeleteAction::make()
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal'),
         ];
     }
 }

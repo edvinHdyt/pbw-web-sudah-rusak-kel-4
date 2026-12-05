@@ -62,12 +62,6 @@ class TeknisiManagementResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make()
                                 ->label('ubah'),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make()
-                                ->label('Hapus Semua'),
-                ]),
             ]);
     }
 

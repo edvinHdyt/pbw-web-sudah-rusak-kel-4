@@ -5,7 +5,6 @@ namespace App\Filament\Resources\UserManagementResource\Pages;
 use App\Filament\Resources\UserManagementResource;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
-use Override;
 
 class EditUserManagement extends EditRecord
 {
@@ -16,7 +15,10 @@ class EditUserManagement extends EditRecord
     {
         return [
             Actions\DeleteAction::make()
-                    ->label('Hapus'),
+                    ->label('Hapus')
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal'),
         ];
     }
 

@@ -106,14 +106,17 @@ class UserManagementResource extends Resource
                 Tables\Actions\EditAction::make()
                                 ->label('ubah'),
                 Tables\Actions\DeleteAction::make()
-                                ->label('hapus'),
+                                ->label('hapus')
+                                ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                                ->modalSubmitActionLabel('Ya, Hapus Data')
+                                ->modalCancelActionLabel('Batal'),  
             ])
-            ->actionsColumnLabel("Aksi")
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->actionsColumnLabel("Aksi");
+            // ->bulkActions([
+            //     Tables\Actions\BulkActionGroup::make([
+            //         Tables\Actions\DeleteBulkAction::make(),
+            //     ]),
+            // ]);
     }
 
    public static function syncTeknisi(User $user):void

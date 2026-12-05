@@ -2,10 +2,8 @@
 
 namespace App\Filament\Resources\OrderResource\Pages;
 
-use App\Enums\EnumsStatusTeknisi;
+
 use App\Filament\Resources\OrderResource;
-use App\Models\StatusTeknisi;
-use App\Models\Teknisi;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
@@ -18,6 +16,9 @@ class EditOrder extends EditRecord
         return [
             Actions\DeleteAction::make()
                     ->label('Hapus')
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal')
                     ->after(fn() => $this->beforeSave()),
         ];
     }
