@@ -15,12 +15,10 @@ return new class extends Migration
                 ->constrained('users', 'id_user')->nullOnDelete();
             $table->foreignUuid('id_device')->nullable()
                 ->constrained('devices', 'id_device')->nullOnDelete();
-            $table->foreignUuid('id_jenis_service')->nullable()
-                ->constrained('jenis_services', 'id_jenis_service')->nullOnDelete();
             $table->foreignUuid('id_status')->nullable()
                 ->constrained('status_orders', 'id_status_order')->nullOnDelete();
             $table->foreignUuid('id_tipe_pengiriman')->nullable()
-                ->constrained('tipe_pengirimans', 'id_tipe_pengiriman')->nullOnDelete();
+                ->constrained('shipping_type', 'id_tipe_pengiriman')->nullOnDelete();
 
             $table->integer('harga_akhir')->nullable();
             $table->text('keluhan');
