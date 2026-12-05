@@ -2,7 +2,10 @@
 
 namespace App\Filament\Resources\OrderResource\Pages;
 
+use App\Enums\EnumsStatusTeknisi;
 use App\Filament\Resources\OrderResource;
+use App\Models\StatusTeknisi;
+use App\Models\Teknisi;
 use Filament\Actions;
 use Filament\Resources\Pages\EditRecord;
 
@@ -13,8 +16,20 @@ class EditOrder extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Actions\DeleteAction::make(),
+            Actions\DeleteAction::make()
+                    ->label('Hapus')
+                    ->after(fn() => $this->beforeSave()),
         ];
+    }
+
+    protected function beforeSave():void
+    {
+       OrderResource::resetTeknisiStatus($this->record);
+    }
+
+    protected function afterSave():void
+    {
+        OrderResource::syncTeknisi($this->record);
     }
 
     protected function getRedirectUrl(): string

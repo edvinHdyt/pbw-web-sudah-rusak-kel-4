@@ -2,9 +2,14 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\EnumsStatusTeknisi;
+use App\Enums\EnumStatusOrder;
 use App\Filament\Resources\OrderResource\Pages;
 use App\Models\Order;
+use App\Models\StatusOrder;
 use App\Models\User;
+use App\Models\StatusTeknisi;
+use App\Models\Teknisi;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -25,6 +30,8 @@ class OrderResource extends Resource
     protected static ?string $modelLabel       = 'Pesanan';
     protected static ?string $pluralModelLabel = 'Pesanan';
     protected static ?int $navigationSort = 3;
+
+    // public static ?array $listTeknisiUsed;
 
     protected static function isTeknisi(): bool
     {
@@ -108,7 +115,9 @@ class OrderResource extends Resource
 
             Forms\Components\Select::make('id_teknisi')
                 ->label('Teknisi')
-                ->options(self::teknisiOptions()),
+                ->options(self::teknisiOptions())
+                ->disabled(fn (?Order $record) => self::isTeknisiOptionDisable($record))
+                ->disableOptionWhen(fn (string $value) => self::checkAvailabelTeknisi($value)),
 
             Forms\Components\Textarea::make('keluhan')
             ->required()
@@ -186,18 +195,24 @@ class OrderResource extends Resource
                         ->label('Teknisi yg handle')
                         ->options(self::teknisiOptions())
                         ->placeholder('Pilih teknisi')
-                        ->disabled(fn () => self::isTeknisi()),
-                ])->space(2),
+                        ->selectablePlaceholder(fn ($state): bool => blank($state))
+                        ->disabled(fn (Order $record) => self::isTeknisiOptionDisable($record))
+                        ->disableOptionWhen(fn (string $value) => self::checkAvailabelTeknisi($value)),
+                ])
+                ->space(2)
+                ->extraAttributes(['class' => 'px-6']),
             ])
             ->contentGrid([
                 'md' => 2,
                 'xl' => 3,
             ])
+
             ->recordClasses(fn () => 'card-shine')
             ->actions([
                 Tables\Actions\DeleteAction::make()
                     ->label('Hapus')
-                    ->visible(fn () => ! self::isTeknisi()),
+                    ->visible(fn () => ! self::isTeknisi())
+                    ->after(fn(Order $record) => self::resetTeknisiStatus($record)),
                 Tables\Actions\EditAction::make()->label('Edit'),
             ])
             ->defaultSort('created_at', 'desc')
@@ -211,6 +226,41 @@ class OrderResource extends Resource
             ->all();
     }
 
+    private static function checkAvailabelTeknisi(string $value):bool
+    {
+        $teknisi = Teknisi::with('statusTeknisi')
+        ->get()->all();
+
+        $unavaliableTeknisi = [];
+
+        foreach($teknisi as $key => $val){
+            if ($val->statusTeknisi->status == EnumsStatusTeknisi::TIDAK_TERSEDIA){
+                array_push($unavaliableTeknisi, $val->id_user);
+            }
+        }
+
+        return in_array($value, $unavaliableTeknisi);
+    }
+
+    private static function isTeknisiOptionDisable(?Order $order):bool
+    {
+        $isDisabled = false;
+
+        if($order){
+            $statusOrder = $order->status()->get()->first();
+
+            if(self::isTeknisi() || $statusOrder->nama_status == EnumStatusOrder::SELESAI->value ||  $statusOrder->nama_status == EnumStatusOrder::DIBATALKAN->value){
+                $isDisabled = true;
+            }
+        } else {
+            if(self::isTeknisi()){
+                $isDisabled = true;
+            }
+        }
+
+        return $isDisabled;
+    }
+
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();
@@ -218,6 +268,38 @@ class OrderResource extends Resource
         return self::isTeknisi()
             ? $query->where('id_teknisi', auth()->user()->id_user)
             : $query;
+    }
+
+
+    public static function syncTeknisi(Order $order):void
+    {
+        if($order->id_teknisi){
+            $statusOrder = $order->status()->get()->first();
+
+            if($statusOrder->nama_status == EnumStatusOrder::SELESAI->value || $statusOrder->nama_status == EnumStatusOrder::DIBATALKAN->value){
+                $statusTeknisi = StatusTeknisi::where('status', EnumsStatusTeknisi::TERSEDIA)->first();
+                $teknisi = Teknisi::where('id_user', $order->id_teknisi)->first();
+                $teknisi->id_status_teknisi =  $statusTeknisi->id_status_teknisi;
+                $teknisi->save();
+            } else {
+                $statusTeknisi = StatusTeknisi::where('status', EnumsStatusTeknisi::TIDAK_TERSEDIA)->first();
+                $teknisi = Teknisi::where('id_user', $order->id_teknisi)->first();
+                $teknisi->id_status_teknisi =  $statusTeknisi->id_status_teknisi;
+                $teknisi->save();
+            }
+        }
+    }
+
+    public static function resetTeknisiStatus(Order $order):void
+    {
+        $idTeknisi = $order->id_teknisi;
+
+        if($idTeknisi){
+            $statusTeknisi = StatusTeknisi::where('status', EnumsStatusTeknisi::TERSEDIA)->first();
+            $teknisi = Teknisi::where('id_user', $idTeknisi)->first();
+            $teknisi->id_status_teknisi = $statusTeknisi->id_status_teknisi;
+            $teknisi->save();
+        }
     }
 
     public static function getPages(): array

@@ -20,4 +20,9 @@ class CreateOrder extends CreateRecord
     {
         return 'Pesanan berhasil ditambahkan';
     }
+
+    protected function afterCreate():void
+    {
+        OrderResource::syncTeknisi($this->record);
+    }
 }

@@ -54,11 +54,13 @@ class UserManagementResource extends Resource
                     ->relationship('roles', 'nama_role')
                     ->label('Role')
                     ->required(),
-                TextInput::make('Kata sandi')
+                TextInput::make('password')
                     ->password()
                     ->confirmed()
                     ->revealable()
                     ->dehydrateStateUsing(fn($state)  => $state != "" ?Hash::make($state) : Hash::make("password"))
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->required(fn (string $operation): bool => $operation === 'create')
                     ->placeholder('Kata Sandi')
                     ->default('password'),
                 TextInput::make('password_confirmation')
@@ -66,6 +68,7 @@ class UserManagementResource extends Resource
                     ->password()
                     ->revealable()
                     ->dehydrated(false)
+                    ->required(fn (string $operation): bool => $operation === 'create')
                     ->placeholder('Konfirmasi Kata Sandi')
                     ->default('password'),
             ]);

@@ -11,7 +11,7 @@ class CreateUserManagement extends CreateRecord
     protected static string $resource = UserManagementResource::class;
     protected static ?string $breadcrumb = "Tambah";
 
-    protected function afterSave():void
+    protected function afterCreate():void
     {
         UserManagementResource::syncTeknisi($this->record);
     }
