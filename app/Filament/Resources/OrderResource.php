@@ -97,7 +97,7 @@ class OrderResource extends Resource
                 ->label('Tanggal Order')
                 ->default(now())
                 ->required()
-                ->minDate(now()->startOfMonth())
+                ->minDate(now()->today())
                 ->disabled($locked),
 
             Forms\Components\Select::make('id_device')
