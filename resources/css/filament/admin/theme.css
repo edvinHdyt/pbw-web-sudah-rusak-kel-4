@@ -1,0 +1,45 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@config './tailwind.config.js';
+
+
+/* Sidebar stuf */
+.fi-sidebar{
+    @apply bg-indigo-500 text-white;
+}
+
+.fi-sidebar-header{
+    @apply lg:bg-white bg-indigo-500;
+}
+
+.fi-logo{
+    @apply text-white lg:text-indigo-500;
+}
+
+.fi-sidebar-item.fi-sidebar-item-active.fi-active>a{
+    @apply bg-white/80 rounded-md;
+}
+
+.fi-sidebar-item.fi-sidebar-item-active.fi-active>a>span{
+    @apply text-indigo-500 font-bold;
+}
+
+.fi-sidebar-item.fi-sidebar-item-active.fi-active>a>.fi-sidebar-item-icon,
+.fi-sidebar-item-button:hover>.fi-sidebar-item-label,
+.fi-sidebar-item-button:hover>.fi-sidebar-item-icon{
+    @apply text-indigo-500;
+}
+
+.fi-sidebar-item-button:hover{
+    @apply bg-white/80;
+}
+
+.fi-sidebar-item>a:hover{
+    @apply text-black;
+}
+.fi-sidebar-item-label,
+.fi-sidebar-item-icon,
+.fi-sidebar-group-button>.fi-sidebar-group-label,
+.fi-sidebar-group-button>.fi-icon-btn{
+    @apply text-white;
+}
