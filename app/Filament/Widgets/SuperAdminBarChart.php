@@ -5,15 +5,17 @@ namespace App\Filament\Widgets;
 use App\Models\Order;
 use App\Utils\CheckRole;
 use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
 
 class SuperAdminBarChart extends ChartWidget
 {
+    use InteractsWithPageFilters;
     protected static ?string $heading = 'Diagram Barang Servis';
     protected static ?int $sort = 2;
     protected int | string | array $columnSpan = 2;
     protected function getData(): array
     {
-       $tahun = now()->year;
+       $tahun = (int) ($this->filters['tahun'] ?? now()->year);
 
         $orderPerBulan = Order::query()
             ->whereYear('tanggal_order', $tahun)
