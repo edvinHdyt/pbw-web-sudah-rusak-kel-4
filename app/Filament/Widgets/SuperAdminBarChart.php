@@ -15,7 +15,8 @@ class SuperAdminBarChart extends ChartWidget
     protected int | string | array $columnSpan = 2;
     protected function getData(): array
     {
-       $tahun = (int) ($this->filters['tahun'] ?? now()->year);
+    //    $tahun = (int) ($this->filters['tahun'] ?? now()->year);
+       $tahun = 2026;
 
         $orderPerBulan = Order::query()
             ->whereYear('tanggal_order', $tahun)
