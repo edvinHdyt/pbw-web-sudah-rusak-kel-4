@@ -19,11 +19,6 @@ class DeviceResource extends Resource
 
     protected static ?string $navigationLabel = 'Device Master';
 
-    public static function canViewAny(): bool
-    {
-        return auth()->user()?->hasRole('Super Admin') ?? false;
-    }
-
     public static function form(Form $form): Form
     {
         return $form
@@ -83,8 +78,12 @@ class DeviceResource extends Resource
         ];
     }
 
-    public static function canCreate(): bool {
-        return auth()->user()?->hasRole('Super Admin') ?? false;
+    protected static function isSuperAdmin(): bool {
+        return auth()->user()?->roles->contains('nama_role', 'Super Admin') ?? false;
+    }
+
+    public static function canViewAny(): bool  {
+        return self::isSuperAdmin();
     }
 
 }
