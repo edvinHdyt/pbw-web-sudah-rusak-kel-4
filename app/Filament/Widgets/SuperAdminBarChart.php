@@ -2,25 +2,42 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\Order;
 use App\Utils\CheckRole;
 use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
 
 class SuperAdminBarChart extends ChartWidget
 {
+    use InteractsWithPageFilters;
     protected static ?string $heading = 'Diagram Barang Servis';
     protected static ?int $sort = 2;
     protected int | string | array $columnSpan = 2;
     protected function getData(): array
     {
+    //    $tahun = (int) ($this->filters['tahun'] ?? now()->year);
+       $tahun = 2026;
+
+        $orderPerBulan = Order::query()
+            ->whereYear('tanggal_order', $tahun)
+            ->selectRaw('MONTH(tanggal_order) as bulan, COUNT(*) as total')
+            ->groupBy('bulan')
+            ->pluck('total', 'bulan')
+            ->toArray();
+
+        $data = [];
+        for ($bulan = 1; $bulan <= 12; $bulan++) {
+            $data[] = $orderPerBulan[$bulan] ?? 0;
+        }
+
         return [
             'datasets' => [
-                    [
-                        'label' => 'Banyak Barang Servis',
-                        'data' => [0, 10, 5, 2, 21, 32, 45, 74, 65, 45, 77, 89],
-                    ],
+                [
+                    'label' => 'Banyak Barang Servis',
+                    'data' => $data,
                 ],
+            ],
             'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-
         ];
     }
 

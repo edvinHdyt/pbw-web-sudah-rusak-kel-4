@@ -14,12 +14,17 @@ class CategoryResource extends Resource
 {
     protected static ?string $model = Category::class;
 
+    protected static ?int $navigationSort = 2;
     protected static ?string $navigationIcon   = 'heroicon-o-list-bullet';
-    protected static ?string $navigationGroup  = 'Master Menu';
+    protected static ?string $navigationGroup  = 'Menu Master';
     protected static ?string $navigationLabel  = 'Kategori Master';
     protected static ?string $modelLabel       = 'Kategori';
     protected static ?string $pluralModelLabel = 'Kategori Master';
-    protected static ?int    $navigationSort   = 1;
+
+    protected static function isSuperAdmin(): bool
+    {
+        return auth()->user()?->roles->contains('nama_role', 'Super Admin') ?? false;
+    }
 
     public static function form(Form $form): Form
     {
@@ -56,6 +61,9 @@ class CategoryResource extends Resource
                 Tables\Actions\DeleteAction::make()
                     ->iconButton()
                     ->modalHeading('Hapus Kategori')
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal')
                     ->successNotificationTitle('Kategori berhasil dihapus'),
             ])
             ->defaultSort('created_at', 'asc')
@@ -73,6 +81,6 @@ class CategoryResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->email === 'suadmin@gmail.com';
+        return self::isSuperAdmin();
     }
 }

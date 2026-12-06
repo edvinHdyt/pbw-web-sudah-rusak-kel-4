@@ -14,7 +14,8 @@ class DeviceResource extends Resource
 {
     protected static ?string $model = Device::class;
 
-    protected static ?string $navigationGroup  = 'Master Menu';
+    protected static ?int $navigationSort = 4;
+    protected static ?string $navigationGroup  = 'Menu Master';
     protected static ?string $navigationIcon = 'heroicon-o-computer-desktop';
 
     protected static ?string $navigationLabel = 'Device Master';
@@ -65,12 +66,10 @@ class DeviceResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                Tables\Actions\DeleteAction::make()
+                            ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                            ->modalSubmitActionLabel('Ya, Hapus Data')
+                            ->modalCancelActionLabel('Batal'),
             ]);
     }
 

@@ -14,7 +14,8 @@ class MerkResource extends Resource
 {
     protected static ?string $model = Merk::class;
 
-    protected static ?string $navigationGroup = 'Master Menu';
+    protected static ?int $navigationSort = 3;
+    protected static ?string $navigationGroup = 'Menu Master';
 
     protected static ?string $navigationIcon = 'heroicon-o-tag';
 
@@ -51,7 +52,10 @@ class MerkResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\DeleteAction::make()
+                            ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                            ->modalSubmitActionLabel('Ya, Hapus Data')
+                            ->modalCancelActionLabel('Batal'),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

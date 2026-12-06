@@ -43,3 +43,52 @@
 .fi-sidebar-group-button>.fi-icon-btn{
     @apply text-white;
 }
+
+.shine-btn {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+.shine-btn:hover {
+    transform: scale(1.1);
+}
+.shine-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: skewX(-12deg);
+}
+.shine-btn:hover::after {
+    left: 150%;
+    transition: left 1s;
+}
+
+/* Versi untuk kartu pesanan (zoom lebih halus) */
+.card-shine {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.card-shine:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+.card-shine::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 40%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.35);
+    transform: skewX(-12deg);
+    pointer-events: none;
+}
+.card-shine:hover::after {
+    left: 150%;
+    transition: left 1s;
+}
