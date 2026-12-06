@@ -73,12 +73,12 @@ class MerkResource extends Resource
         ];
     }
 
-    public static function canCreate(): bool {
-        return auth()->user()?->hasRole('Super Admin') ?? false;
+
+    protected static function isSuperAdmin(): bool {
+        return auth()->user()?->roles->contains('nama_role', 'Super Admin') ?? false;
     }
 
-    public static function canViewAny(): bool
-    {
-        return auth()->user()?->email === 'suadmin@gmail.com';
+    public static function canViewAny(): bool  {
+        return self::isSuperAdmin();
     }
 }
