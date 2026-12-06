@@ -8,7 +8,7 @@ use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StaffStatsOverview extends BaseWidget
-{
+{   
     protected static ?int $sort = 1;
 
     protected function getStats(): array

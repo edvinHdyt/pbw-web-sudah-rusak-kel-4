@@ -17,10 +17,16 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        
         $this->call([
             RoleSeeder::class,
             ServiceSeeder::class,
+            PesananMasterSeeder::class,
+            CategorySeeder::class,
+            MerkSeeder::class,
+            DeviceSeeder::class,
         ]);
+
 
         // Create test user if not exists
         if (!User::where('email', 'suadmin@gmail.com')->exists()) {

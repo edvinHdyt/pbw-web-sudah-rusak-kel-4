@@ -68,4 +68,13 @@ class MerkResource extends Resource
             'edit' => Pages\EditMerk::route('/{record}/edit'),
         ];
     }
+
+    public static function canCreate(): bool {
+        return auth()->user()?->hasRole('Super Admin') ?? false;
+    }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->email === 'suadmin@gmail.com';
+    }
 }

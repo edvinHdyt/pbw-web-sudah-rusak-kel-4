@@ -3,16 +3,15 @@
         <h1 class="text-2xl font-bold tracking-tight text-gray-900 mb-1">SudahRusak</h1>
     </div>
 
-    <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
 
-        <!-- Nomor telepon atau email -->
+
         <div>
             <label for="login" class="block text-sm font-medium text-gray-700 mb-1.5">
-                Nomor telepon atau email
+                Email
             </label>
             <input id="login"
                    type="text"
@@ -25,7 +24,7 @@
             <x-input-error :messages="$errors->get('login')" class="mt-1.5" />
         </div>
 
-    <div class="bg-white shadow mt-4" x-data="{ show: false }">
+    <div class="" x-data="{ show: false }">
         <x-input-label for="password" value="Kata sandi" />
 
         <div class="relative mt-1">

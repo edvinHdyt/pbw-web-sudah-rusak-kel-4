@@ -20,9 +20,9 @@ class DeviceResource extends Resource
     protected static ?string $navigationLabel = 'Device Master';
 
     public static function canViewAny(): bool
-{
-    return auth()->user()?->hasRole('superadmin') ?? false;
-}
+    {
+        return auth()->user()?->hasRole('Super Admin') ?? false;
+    }
 
     public static function form(Form $form): Form
     {
@@ -82,4 +82,9 @@ class DeviceResource extends Resource
             'edit' => Pages\EditDevice::route('/{record}/edit'),
         ];
     }
+
+    public static function canCreate(): bool {
+        return auth()->user()?->hasRole('Super Admin') ?? false;
+    }
+
 }
