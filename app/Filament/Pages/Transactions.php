@@ -17,7 +17,7 @@ class Transactions extends Page
     use WithPagination;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-currency-dollar';
-    protected static ?string $navigationGroup = 'Master Menu';
+    protected static ?string $navigationGroup = 'Menu Master';
     protected static ?string $navigationLabel = 'Transaksi';
     protected static ?string $title = 'Transaksi';
     protected static ?int $navigationSort = 5;
