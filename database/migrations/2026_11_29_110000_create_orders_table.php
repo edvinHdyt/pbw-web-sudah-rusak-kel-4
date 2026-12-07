@@ -19,6 +19,8 @@ return new class extends Migration
                 ->constrained('status_orders', 'id_status_order')->nullOnDelete();
             $table->foreignUuid('id_tipe_pengiriman')->nullable()
                 ->constrained('shipping_type', 'id_tipe_pengiriman')->nullOnDelete();
+            $table->foreignUuid('id_conf_status')->nullable()
+                ->constrained('status_confirmations',  'id_conf_status')->nullOnDelete();
 
             $table->integer('harga_akhir')->nullable();
             $table->text('keluhan');

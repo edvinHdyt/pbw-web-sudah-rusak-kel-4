@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Order extends Model
 {
@@ -16,7 +17,7 @@ class Order extends Model
     protected $keyType = 'string';
 
     protected $fillable = [
-        'id_teknisi', 'id_device', 'id_status', 'id_tipe_pengiriman',
+        'id_teknisi', 'id_device', 'id_status', 'id_tipe_pengiriman', 'id_conf_status',
         'harga_akhir', 'keluhan', 'masalah_ditemukan', 'tanggal_order',
         'alamat', 'nomor_telpon', 'nama_customers', 'no_resi',
     ];
@@ -50,16 +51,21 @@ class Order extends Model
         return $this->belongsTo(ShippingType::class, 'id_tipe_pengiriman', 'id_tipe_pengiriman');
     }
 
+    public function statusConfirmation():BelongsTo
+    {
+        return $this->belongsTo(StatusConfirmation::class, 'id_conf_status', 'id_conf_status');
+    }
+
     protected static function booted(): void
     {
-    static::creating(function (Order $order) {
-        $resi = strtoupper(substr($order->getKey(), 0, 8));
+        static::creating(function (Order $order) {
+            $resi = strtoupper(substr($order->getKey(), 0, 8));
 
-        while (static::where('no_resi', $resi)->exists()) {
-            $resi = strtoupper(substr($order->getKey(), 0, 6)) . random_int(10, 99);
-        }
+            while (static::where('no_resi', $resi)->exists()) {
+                $resi = strtoupper(substr($order->getKey(), 0, 6)) . random_int(10, 99);
+            }
 
-        $order->no_resi = $resi;
-    });
+            $order->no_resi = $resi;
+        });
     }
 }

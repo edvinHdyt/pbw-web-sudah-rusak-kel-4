@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             MerkSeeder::class,
             DeviceSeeder::class,
+            StatusConfirmationSeeder::class,
             CardOrderSeeder::class,
         ]);
 

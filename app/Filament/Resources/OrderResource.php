@@ -4,12 +4,14 @@ namespace App\Filament\Resources;
 
 use App\Enums\EnumsStatusTeknisi;
 use App\Enums\EnumStatusOrder;
+use App\Enums\EnumStatusConfirm;
 use App\Filament\Resources\OrderResource\Pages;
 use App\Models\Order;
-use App\Models\StatusOrder;
+use App\Models\StatusConfirmation;
 use App\Models\User;
 use App\Models\StatusTeknisi;
 use App\Models\Teknisi;
+use App\Models\Price;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -20,6 +22,7 @@ use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Filament\Forms\Set;
 
 class OrderResource extends Resource
 {
@@ -67,6 +70,7 @@ class OrderResource extends Resource
     public static function form(Form $form): Form
     {
         $locked = fn () => self::isTeknisi();
+        $lockedDateOrder = fn(string $operation):bool => $operation === 'edit';
 
         return $form->schema([
             Forms\Components\TextInput::make('nama_customers')
@@ -97,8 +101,8 @@ class OrderResource extends Resource
                 ->label('Tanggal Order')
                 ->default(now())
                 ->required()
-                ->minDate(now()->today())
-                ->disabled($locked),
+                ->minDate(fn (string $operation) => $operation === 'create' ? today() : null)
+                ->disabled($locked || $lockedDateOrder),
 
             Forms\Components\Select::make('id_device')
                 ->label('Device')->relationship('device', 'model')
@@ -125,6 +129,31 @@ class OrderResource extends Resource
 
             Forms\Components\Textarea::make('masalah_ditemukan')->label('Masalah Ditemukan'),
 
+            Forms\Components\Select::make('id_conf_status')
+                ->label('Konfirmasi Pelanggan')
+                ->options(self::statusConfirmOptions())
+                ->required()
+                ->live()
+                ->afterStateUpdated(function (?string $state, Set $set, ?Order $record): void {
+                    if(blank($state)){
+                        return;
+                    }
+
+                    $statusConf = StatusConfirmation::find($state);
+
+                    $statusVal = $statusConf?->status instanceof \BackedEnum
+                    ? $statusConf->status->value
+                    : (string) $statusConf?->status;
+
+                    if($statusConf->status == EnumStatusConfirm::DIBATALKAN
+                    || str_contains(strtolower($statusVal), 'dibatalkan')){
+                        $priceMaster = Price::query()->value('nominal_harga');
+
+                        $set('harga_akhir', $priceMaster);
+                    } else {
+                        $set('harga_akhir', $record?->harga_akhir);
+                    }
+                }),
             Forms\Components\TextInput::make('harga_akhir')
                 ->label('Harga Akhir')->numeric()->prefix('Rp')
                 ->disabled($locked),
@@ -180,6 +209,15 @@ class OrderResource extends Resource
                         ->icon('heroicon-m-hashtag')
                         ->copyable()
                         ->searchable(),
+                     Tables\Columns\TextColumn::make('statusConfirmation.status')
+                        ->badge()
+                        ->grow(false)
+                        ->color(fn (EnumStatusConfirm $state) => match ($state) {
+                            EnumStatusConfirm::MENUNGGU_KONFIRMASI => 'info',
+                            EnumStatusConfirm::DILANJUTKAN         => 'primary',
+                            EnumStatusConfirm::DIBATALKAN          => 'danger',
+                            default               => 'gray',
+                        }),
 
                     Tables\Columns\TextColumn::make('device.model')
                         ->icon('heroicon-m-device-phone-mobile')
@@ -227,6 +265,15 @@ class OrderResource extends Resource
         return User::whereHas('roles', fn ($q) => $q->where('nama_role', 'Teknisi'))
             ->pluck('nama', 'id_user')
             ->all();
+    }
+
+    private static function statusConfirmOptions(): array
+    {
+        $statusData = StatusConfirmation::get()
+            ->pluck('status', 'id_conf_status')
+            ->all();
+        $status = array_map(fn ($data) => $data->value, $statusData );
+        return $status;
     }
 
     private static function checkAvailabelTeknisi(string $value):bool
