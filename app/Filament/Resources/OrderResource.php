@@ -102,7 +102,7 @@ class OrderResource extends Resource
                 ->default(now())
                 ->required()
                 ->minDate(fn (string $operation) => $operation === 'create' ? today() : null)
-                ->disabled($locked || $lockedDateOrder),
+                ->disabled($locked),
 
             Forms\Components\Select::make('id_device')
                 ->label('Device')->relationship('device', 'model')
@@ -153,7 +153,8 @@ class OrderResource extends Resource
                     } else {
                         $set('harga_akhir', $record?->harga_akhir);
                     }
-                }),
+                })
+                ->disabled($locked),
             Forms\Components\TextInput::make('harga_akhir')
                 ->label('Harga Akhir')->numeric()->prefix('Rp')
                 ->disabled($locked),

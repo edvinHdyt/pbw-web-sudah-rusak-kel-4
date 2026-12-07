@@ -10,13 +10,13 @@ use Filament\Widgets\Concerns\InteractsWithPageFilters;
 class SuperAdminBarChart extends ChartWidget
 {
     use InteractsWithPageFilters;
+    protected static ?string $pollingInterval = null;
     protected static ?string $heading = 'Diagram Barang Servis';
     protected static ?int $sort = 2;
     protected int | string | array $columnSpan = 2;
     protected function getData(): array
     {
-    //    $tahun = (int) ($this->filters['tahun'] ?? now()->year);
-       $tahun = 2026;
+       $tahun = (int) ($this->filters['tanggal_order'] ?? now()->year);
 
         $orderPerBulan = Order::query()
             ->whereYear('tanggal_order', $tahun)

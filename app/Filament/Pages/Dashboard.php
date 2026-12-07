@@ -11,26 +11,29 @@ use Illuminate\Contracts\Support\Htmlable;
 use Override;
 
 class Dashboard extends BaseDashboard{
-    // use HasFiltersForm;
+    use HasFiltersForm;
 
-    // public function filtersForm(Form $form): Form
-    // {
-    //     $yearNow = now()->year;
-    //     $listYears = Order::query()
-    //         ->selectRaw('DISTINCT YEAR(tanggal_order) as tahun')
-    //         ->orderBy('tahun')
-    //         ->pluck('tahun', 'tahun')
-    //         ->toArray();
+    public function filtersForm(Form $form): Form
+    {
+        $yearNow = now()->year;
+        $listYears = Order::query()
+            ->selectRaw('DISTINCT YEAR(tanggal_order) as tahun')
+            ->orderBy('tahun')
+            ->pluck('tahun', 'tahun')
+            ->toArray();
 
-    //         return $form
-    //             ->schema([
-    //                 Select::make('tanggal_order')
-    //                 ->label('Filter Tahun')
-    //                 ->options($listYears)
-    //                 ->default($yearNow)
-    //                 ->selectablePlaceholder(false)
-    //             ]);
-    // }
+        if (! isset($listYears[$yearNow])) {
+            $listYears = [$yearNow => $yearNow] + $listYears;
+        }
+        return $form
+            ->schema([
+                Select::make('tanggal_order')
+                ->label('Filter Tahun')
+                ->options($listYears)
+                ->default($yearNow)
+                ->selectablePlaceholder(false)
+            ]);
+    }
 
     public function getHeading(): string | Htmlable{
       return "Dashboard";
