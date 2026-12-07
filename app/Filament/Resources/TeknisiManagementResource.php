@@ -72,6 +72,10 @@ class TeknisiManagementResource extends Resource
         ];
     }
 
+    public static function canViewAny(): bool  {
+        return !auth()->user()?->roles->contains('nama_role', 'Teknisi');
+    }
+
     public static function getPages(): array
     {
         return [
