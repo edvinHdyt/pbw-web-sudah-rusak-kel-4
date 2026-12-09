@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             MerkSeeder::class,
             DeviceSeeder::class,
+            PriceConsultationSeeder::class,
             StatusConfirmationSeeder::class,
             CardOrderSeeder::class,
         ]);
@@ -113,6 +114,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             StatusTeknisiSeeder::class,
             TeknisiSeeder::class,
+
+            
         ]);
     }
 }

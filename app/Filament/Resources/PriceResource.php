@@ -15,10 +15,27 @@ class PriceResource extends Resource
     protected static ?string $model = Price::class;
 
     protected static ?int $navigationSort = 1;
-    protected static ?string $navigationGroup  = 'Menu Master';
+    protected static ?string $navigationGroup = 'Menu Master';
     protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
 
     protected static ?string $navigationLabel = 'Harga Master';
+    protected static ?string $modelLabel = 'Harga';
+    protected static ?string $pluralModelLabel = 'Harga Master';
+
+    protected static function isSuperAdmin(): bool
+    {
+        return auth()->user()?->roles?->contains('nama_role', 'Super Admin') ?? false;
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return self::isSuperAdmin();
+    }
+
+    public static function canViewAny(): bool
+    {
+        return self::isSuperAdmin();
+    }
 
     public static function form(Form $form): Form
     {
@@ -45,25 +62,32 @@ class PriceResource extends Resource
                     ->label('Nominal Harga'),
                 Tables\Columns\TextColumn::make('deskripsi')
                     ->limit(50)
+                    ->searchable()
                     ->label('Deskripsi'),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
                     ->label('Dibuat Pada'),
             ])
+            ->searchPlaceholder('Cari Harga atau Deskripsi')
             ->filters([
                 //
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->label('Edit'),
                 Tables\Actions\DeleteAction::make()
-                        ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
-                        ->modalSubmitActionLabel('Ya, Hapus Data')
-                        ->modalCancelActionLabel('Batal'),
+                    ->label('Hapus')
+                    ->modalHeading('Hapus Harga')
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal'),
             ])
+            ->actionsColumnLabel('Aksi')
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->label('Hapus Terpilih'),
                 ]),
             ]);
     }
