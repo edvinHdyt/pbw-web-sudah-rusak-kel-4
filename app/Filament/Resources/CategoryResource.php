@@ -35,10 +35,6 @@ class CategoryResource extends Resource
                 ->maxLength(20)
                 ->unique(ignoreRecord: true),
 
-            Forms\Components\Textarea::make('deskripsi')
-                ->label('Deskripsi')
-                ->rows(6)
-                ->columnSpanFull(),
         ])->columns(1);
     }
 
@@ -58,12 +54,12 @@ class CategoryResource extends Resource
             ->searchPlaceholder('Cari Kategori')
             ->actions([
                 Tables\Actions\EditAction::make()
-                        ->label('Edit')
+                        ->label('Ubah')
                         ->icon('heroicon-o-pencil-square')
                         ->color('primary')
                         ->link(),
                 Tables\Actions\DeleteAction::make()
-                        ->label('Delete')
+                        ->label('Hapus')
                         ->icon('heroicon-o-trash')
                         ->color('danger')
                         ->link()
