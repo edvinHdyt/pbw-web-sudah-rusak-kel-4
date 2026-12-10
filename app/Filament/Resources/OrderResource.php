@@ -34,8 +34,6 @@ class OrderResource extends Resource
     protected static ?string $pluralModelLabel = 'Pesanan';
     protected static ?int $navigationSort = 3;
 
-    // public static ?array $listTeknisiUsed;
-
     protected static function isTeknisi(): bool
     {
         return auth()->user()?->roles->contains('nama_role', 'Teknisi') ?? false;
@@ -91,7 +89,7 @@ class OrderResource extends Resource
                 ->validationMessages([
                     'regex' => 'Nomor hanya boleh berisi angka.',
                 ])
-                ->disabled($locked),
+                ->visible(fn () => ! self::isTeknisi()),
 
             Forms\Components\Textarea::make('alamat')
             ->required()
@@ -105,7 +103,12 @@ class OrderResource extends Resource
                 ->disabled($locked),
 
             Forms\Components\Select::make('id_device')
-                ->label('Device')->relationship('device', 'model')
+                ->label('Device')
+                ->relationship('device', 'model', fn (Builder $query) => $query->with(['merk', 'category']))
+                ->getOptionLabelFromRecordUsing(fn ($record) =>
+                        "{$record->model} - {$record->merk?->merk} - {$record->category?->first()?->nama_category}"
+                    )
+                
                 ->required()
                 ->disabled($locked),
 
@@ -188,6 +191,7 @@ class OrderResource extends Resource
                             ->badge()
                             ->alignEnd()
                             ->grow(false)
+                            ->searchable()
                             ->color(fn (?string $state) => match (strtolower($state ?? '')) {
                                 'menunggu konfirmasi' => 'warning',
                                 'pengecekan'          => 'info',
@@ -203,7 +207,8 @@ class OrderResource extends Resource
                         ->url(fn (Order $record) => 'https://wa.me/' . self::waNumber($record->nomor_telpon)
                             . '?text=' . urlencode("Halo {$record->nama_customers}, ini dari tempat service mengenai pesanan Anda."))
                         ->openUrlInNewTab()
-                        ->color('success'),
+                        ->color('success')
+                        ->visible(fn () => ! self::isTeknisi()),
 
                     Tables\Columns\TextColumn::make('no_resi')
                         ->label('No Resi')
@@ -221,14 +226,23 @@ class OrderResource extends Resource
                         }),
 
                     Tables\Columns\TextColumn::make('device.model')
-                        ->icon('heroicon-m-device-phone-mobile')
+                        ->icon(fn (Order $record) => match (strtolower($record->device?->category?->nama_category ?? '')) {
+                            'hp', 'handphone', 'smartphone' => 'heroicon-m-device-phone-mobile',
+                            'laptop', 'notebook'            => 'heroicon-m-computer-desktop',
+                            'tablet'                        => 'heroicon-m-device-tablet',
+                            default                         => 'heroicon-m-cpu-chip',
+                        })
+                        ->formatStateUsing(fn ($state, Order $record) =>
+                            "{$record->device?->model} - {$record->device?->merk?->merk} - {$record->device?->category?->nama_category}"
+                        )
                         ->placeholder('-'),
                     Tables\Columns\TextColumn::make('alamat')
                         ->icon('heroicon-m-map-pin')
                         ->limit(30),
                     Tables\Columns\TextColumn::make('keluhan')
                         ->icon('heroicon-m-wrench-screwdriver')
-                        ->limit(40),
+                        ->words(5)
+                        ->tooltip(fn (Order $record) => $record->keluhan),
 
                     Tables\Columns\SelectColumn::make('id_teknisi')
                         ->label('Teknisi yg handle')
@@ -255,7 +269,7 @@ class OrderResource extends Resource
                     ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
                     ->modalSubmitActionLabel('Ya, Hapus Data')
                     ->modalCancelActionLabel('Batal'),
-                Tables\Actions\EditAction::make()->label('Edit'),
+                Tables\Actions\EditAction::make()->label('Ubah'),
             ])
             ->defaultSort('created_at', 'desc')
             ->paginated([6, 12, 24]);
