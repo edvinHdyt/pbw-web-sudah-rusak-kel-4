@@ -4,11 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Support\Str;
 
 class Price extends Model
 {
-    use HasFactory;
+    use HasFactory,HasUuids;
 
     protected $table = 'prices';
     protected $primaryKey = 'id_price';
@@ -16,7 +17,6 @@ class Price extends Model
     protected $keyType = 'string';
 
     protected $fillable = [
-        'id_price',
         'deskripsi',
         'nominal_harga'
     ];
