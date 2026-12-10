@@ -67,7 +67,7 @@
             </button>
 
             <a href="{{ route('register') }}"
-               class="w-full py-2.5 px-4 rounded-lg bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 text-sm font-medium text-gray-700 shadow-sm hover:shadow transition-all text-center block">
+               class="w-full py-2.5 px-4 rounded-lg bg-white hover:bg-gray-100 active:bg-gray-400 border border-gray-300 text-sm font-semibold text-gray-700 shadow-sm hover:shadow-lg transition-all text-center block">
                 Daftar
             </a>
         </div>
