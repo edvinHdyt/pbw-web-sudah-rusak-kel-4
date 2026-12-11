@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\StatusTeknisi;
 use App\Models\Teknisi;
 use App\Models\Price;
+use App\Models\StatusOrder;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -148,10 +149,13 @@ class OrderResource extends Resource
                     if($statusConf->status == EnumStatusConfirm::DIBATALKAN
                     || str_contains(strtolower($statusVal), 'dibatalkan')){
                         $priceMaster = Price::query()->value('nominal_harga');
+                        $statusOrder = StatusOrder::where('nama_status', EnumStatusOrder::DIBATALKAN)->get()->first();
 
                         $set('harga_akhir', $priceMaster);
+                        $set('id_status', $statusOrder->id_status_order);
                     } else {
                         $set('harga_akhir', $record?->harga_akhir);
+                        $set('id_status', $record?->id_status);
                     }
                 })
                 ->disabled($locked),
@@ -204,7 +208,6 @@ class OrderResource extends Resource
                             . '?text=' . urlencode("Halo {$record->nama_customers}, ini dari tempat service mengenai pesanan Anda."))
                         ->openUrlInNewTab()
                         ->color('success'),
-
                     Tables\Columns\TextColumn::make('no_resi')
                         ->label('No Resi')
                         ->icon('heroicon-m-hashtag')
@@ -234,9 +237,10 @@ class OrderResource extends Resource
                         ->label('Teknisi yg handle')
                         ->options(self::teknisiOptions())
                         ->placeholder('Pilih teknisi')
-                        ->selectablePlaceholder(fn ($state): bool => blank($state))
+                        ->getStateUsing(fn (Order $record): string => (string) ($record->id_teknisi ?? ''))
                         ->disabled(fn (Order $record) => self::isTeknisiOptionDisable($record))
-                        ->disableOptionWhen(fn (string $value) => self::checkAvailabelTeknisi($value)),
+                        ->disableOptionWhen(fn (string $value) => $value === "" || self::checkAvailabelTeknisi($value))
+                        ->afterStateUpdated(fn(Order $record) => self::syncTeknisi($record)),
                 ])
                 ->space(2)
                 ->extraAttributes(['class' => 'px-6']),
@@ -281,6 +285,7 @@ class OrderResource extends Resource
     {
         $teknisi = Teknisi::with('statusTeknisi')
         ->get()->all();
+        $teknisiData = Teknisi::where('id_user', $value)->get();
 
         $unavaliableTeknisi = [];
 
