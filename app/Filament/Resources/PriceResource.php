@@ -14,7 +14,8 @@ class PriceResource extends Resource
 {
     protected static ?string $model = Price::class;
 
-    protected static ?string $navigationGroup  = 'Master Menu';
+    protected static ?int $navigationSort = 1;
+    protected static ?string $navigationGroup  = 'Menu Master';
     protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
 
     protected static ?string $navigationLabel = 'Harga Master';
@@ -55,7 +56,10 @@ class PriceResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\DeleteAction::make()
+                        ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                        ->modalSubmitActionLabel('Ya, Hapus Data')
+                        ->modalCancelActionLabel('Batal'),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

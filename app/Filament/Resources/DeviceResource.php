@@ -14,7 +14,8 @@ class DeviceResource extends Resource
 {
     protected static ?string $model = Device::class;
 
-    protected static ?string $navigationGroup  = 'Master Menu';
+    protected static ?int $navigationSort = 4;
+    protected static ?string $navigationGroup  = 'Menu Master';
     protected static ?string $navigationIcon = 'heroicon-o-computer-desktop';
 
     protected static ?string $navigationLabel = 'Device Master';
@@ -60,12 +61,10 @@ class DeviceResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                Tables\Actions\DeleteAction::make()
+                            ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                            ->modalSubmitActionLabel('Ya, Hapus Data')
+                            ->modalCancelActionLabel('Batal'),
             ]);
     }
 
@@ -77,4 +76,13 @@ class DeviceResource extends Resource
             'edit' => Pages\EditDevice::route('/{record}/edit'),
         ];
     }
+
+    protected static function isSuperAdmin(): bool {
+        return auth()->user()?->roles->contains('nama_role', 'Super Admin') ?? false;
+    }
+
+    public static function canViewAny(): bool  {
+        return self::isSuperAdmin();
+    }
+
 }

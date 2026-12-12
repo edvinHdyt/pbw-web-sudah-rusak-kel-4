@@ -3,6 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserManagementResource\Pages;
+use App\Models\StatusTeknisi;
+use App\Models\Teknisi;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -14,13 +16,14 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Select;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
-use Override;
+
 
 class UserManagementResource extends Resource
 {
     protected static ?string $model = User::class;
 
     protected static ?string $navigationIcon = 'fas-users';
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'Pengguna';
     protected static ?string $pluralModelLabel = 'Daftar Pengguna';
@@ -39,7 +42,11 @@ class UserManagementResource extends Resource
                     ->placeholder("Email"),
                 TextInput::make('no_telpon')
                     ->label('No Handphone')
-                    ->placeholder("No Handphone"),
+                    ->placeholder("No Handphone")
+                    ->regex('/^\+?[0-9]{10,15}$/')
+                    ->validationMessages([
+                        'regex' => 'Nomor HP hanya boleh berisi angka (10–15 digit) dan boleh diawali tanda +.',
+                    ]),
                 TextInput::make('alamat')
                     ->required()
                     ->placeholder('Alamat'),
@@ -52,14 +59,17 @@ class UserManagementResource extends Resource
                     ->confirmed()
                     ->revealable()
                     ->dehydrateStateUsing(fn($state)  => $state != "" ?Hash::make($state) : Hash::make("password"))
-                    ->placeholder('Password')
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->placeholder('Kata Sandi')
                     ->default('password'),
                 TextInput::make('password_confirmation')
-                    ->label("Konfirmasi Password")
+                    ->label("Konfirmasi Kata Sandi")
                     ->password()
                     ->revealable()
                     ->dehydrated(false)
-                    ->placeholder('Konfirmasi Password')
+                    ->required(fn (string $operation): bool => $operation === 'create')
+                    ->placeholder('Konfirmasi Kata Sandi')
                     ->default('password'),
             ]);
     }
@@ -90,24 +100,40 @@ class UserManagementResource extends Resource
             ->filters([
                 //
             ])
+            ->emptyStateHeading('Belum ada data pengguna')
+            ->searchPlaceholder('Cari Nama atau Role')
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                                ->label('ubah'),
+                Tables\Actions\DeleteAction::make()
+                                ->label('hapus')
+                                ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                                ->modalSubmitActionLabel('Ya, Hapus Data')
+                                ->modalCancelActionLabel('Batal'),  
             ])
-            ->actionsColumnLabel("Aksi")
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->actionsColumnLabel("Aksi");
+            // ->bulkActions([
+            //     Tables\Actions\BulkActionGroup::make([
+            //         Tables\Actions\DeleteBulkAction::make(),
+            //     ]),
+            // ]);
     }
 
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
+   public static function syncTeknisi(User $user):void
+   {
+    if ($user->hasRole('Teknisi')){
+        $defStatus = StatusTeknisi::where('status', 'Tersedia')->first();
+
+        Teknisi::firstOrCreate(
+            ['id_user' => $user->id_user],
+            [
+                'id_status_teknisi' => $defStatus?->id_status_teknisi
+            ]
+        );
+    } else {
+        Teknisi::where('id_user', $user->id)->delete();
     }
+   }
 
     public static function getPages(): array
     {

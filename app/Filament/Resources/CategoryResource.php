@@ -14,12 +14,17 @@ class CategoryResource extends Resource
 {
     protected static ?string $model = Category::class;
 
+    protected static ?int $navigationSort = 2;
     protected static ?string $navigationIcon   = 'heroicon-o-list-bullet';
-    protected static ?string $navigationGroup  = 'Master Menu';
+    protected static ?string $navigationGroup  = 'Menu Master';
     protected static ?string $navigationLabel  = 'Kategori Master';
     protected static ?string $modelLabel       = 'Kategori';
     protected static ?string $pluralModelLabel = 'Kategori Master';
-    protected static ?int    $navigationSort   = 1;
+
+    protected static function isSuperAdmin(): bool
+    {
+        return auth()->user()?->roles->contains('nama_role', 'Super Admin') ?? false;
+    }
 
     public static function form(Form $form): Form
     {
@@ -52,12 +57,30 @@ class CategoryResource extends Resource
             ])
             ->searchPlaceholder('Cari Kategori')
             ->actions([
-                Tables\Actions\EditAction::make()->iconButton(),
+                Tables\Actions\EditAction::make()
+                        ->label('Edit')
+                        ->icon('heroicon-o-pencil-square')
+                        ->color('primary')
+                        ->link(),
                 Tables\Actions\DeleteAction::make()
-                    ->iconButton()
+                        ->label('Delete')
+                        ->icon('heroicon-o-trash')
+                        ->color('danger')
+                        ->link()
+                        ->modalHeading('Hapus Kategori')
+                        ->successNotificationTitle('Kategori berhasil dihapus'),
+
+            ])
+            ->actionsColumnLabel("Aksi")
+            ->bulkActions([
+                Tables\Actions\DeleteBulkAction::make()
                     ->modalHeading('Hapus Kategori')
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal')
                     ->successNotificationTitle('Kategori berhasil dihapus'),
             ])
+
             ->defaultSort('created_at', 'asc')
             ->paginated([5, 10, 25]);
     }
@@ -69,5 +92,10 @@ class CategoryResource extends Resource
             'create' => Pages\CreateCategory::route('/create'),
             'edit'   => Pages\EditCategory::route('/{record}/edit'),
         ];
+    }
+
+    public static function canViewAny(): bool
+    {
+        return self::isSuperAdmin();
     }
 }

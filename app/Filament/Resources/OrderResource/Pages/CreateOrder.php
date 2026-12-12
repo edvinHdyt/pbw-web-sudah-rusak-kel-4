@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Filament\Resources\OrderResource\Pages;
+
+use App\Filament\Resources\OrderResource;
+use Filament\Resources\Pages\CreateRecord;
+
+class CreateOrder extends CreateRecord
+{
+    protected static string $resource = OrderResource::class;
+
+    protected static ?string $title = 'Pesanan Baru';
+
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
+
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return 'Pesanan berhasil ditambahkan';
+    }
+
+    protected function afterCreate():void
+    {
+        OrderResource::syncTeknisi($this->record);
+    }
+}
