@@ -76,6 +76,7 @@
                         <th scope="col" class="px-4 py-3 whitespace-nowrap">Nama Customer</th>
                         <th scope="col" class="px-4 py-3 whitespace-nowrap">Nomor Telepon</th>
                         <th scope="col" class="px-4 py-3 whitespace-nowrap">Device</th>
+                        <th scope="col" class="px-4 py-3 whitespace-nowrap">Teknisi</th>
                         <th scope="col" class="px-4 py-3 text-center whitespace-nowrap">Status</th>
                         <th scope="col" class="px-4 py-3 text-center whitespace-nowrap">Tanggal Transaksi</th>
                         <th scope="col" class="px-4 py-3 text-right whitespace-nowrap">Harga Akhir</th>
@@ -108,6 +109,9 @@
                             <td class="px-4 py-3.5 text-slate-700">
                                 {{ $deviceLabel }}
                             </td>
+                            <td class="px-4 py-3.5 text-slate-700 whitespace-nowrap">
+                                {{ $item->teknisi->nama ?? '-' }}
+                            </td>
                             <td class="px-4 py-3.5 text-center whitespace-nowrap">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $badgeClass }}">
                                     {{ $statusText }}
@@ -122,7 +126,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-4 py-10 text-center text-slate-500">
+                            <td colspan="8" class="px-4 py-10 text-center text-slate-500">
                                 Belum ada data transaksi yang ditemukan.
                             </td>
                         </tr>
