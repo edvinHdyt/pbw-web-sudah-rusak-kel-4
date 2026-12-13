@@ -14,7 +14,7 @@ class StaffRecentOrders extends BaseWidget
 
     protected int | string | array $columnSpan = 'full';
 
-    protected static ?string $heading = 'Orders';
+    protected static ?string $heading = 'Daftar Pesanan';
 
     public function table(Table $table): Table
     {
@@ -38,7 +38,7 @@ class StaffRecentOrders extends BaseWidget
             ])
             ->headerActions([
                 Tables\Actions\Action::make('all_orders')
-                    ->label('All Orders')
+                    ->label('Semua Pesanan')
                     ->url(function () {
                         return class_exists(\App\Filament\Resources\ServiceResource::class)
                             ? \App\Filament\Resources\ServiceResource::getUrl('index')
