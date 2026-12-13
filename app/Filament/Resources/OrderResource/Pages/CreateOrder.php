@@ -11,6 +11,8 @@ class CreateOrder extends CreateRecord
 
     protected static ?string $title = 'Pesanan Baru';
 
+    protected static bool $canCreateAnother = false;
+
     protected function getRedirectUrl(): string
     {
         return $this->getResource()::getUrl('index');
@@ -21,7 +23,7 @@ class CreateOrder extends CreateRecord
         return 'Pesanan berhasil ditambahkan';
     }
 
-    protected function afterCreate():void
+    protected function afterCreate(): void
     {
         OrderResource::syncTeknisi($this->record);
     }

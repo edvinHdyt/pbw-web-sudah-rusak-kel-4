@@ -20,7 +20,6 @@ class Category extends Model
 
     protected $fillable = [
         'nama_category',
-        'deskripsi',
     ];
 
     public function uniqueIds(): array

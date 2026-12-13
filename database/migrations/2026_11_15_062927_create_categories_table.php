@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('categories', function (Blueprint $table) {
             $table->string('id_category', 40)->primary();
             $table->string('nama_category', 20)->unique();
-            $table->text('deskripsi')->nullable();
             $table->timestamps();
         });    
     }
