@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use Filament\Notifications\Notification;
 use Filament\Pages\Auth\EditProfile as BaseEditProfile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\WithFileUploads;
@@ -71,10 +72,16 @@ class Profile extends BaseEditProfile
             'profil_pict' => ['nullable', 'image', 'max:2048'],
         ]);
 
+        $photoUpdated = false;
         if ($this->profil_pict) {
+            if (! empty($user->profil_pict) && Storage::disk('public')->exists($user->profil_pict)) {
+                Storage::disk('public')->delete($user->profil_pict);
+            }
+
             $path = $this->profil_pict->store('profile-pictures', 'public');
             $user->profil_pict = $path;
             $this->profil_pict = null;
+            $photoUpdated = true;
         }
 
         $user->nama = $validated['nama'];
@@ -92,6 +99,10 @@ class Profile extends BaseEditProfile
             ->title('Perubahan profil berhasil disimpan.')
             ->success()
             ->send();
+
+        if ($photoUpdated) {
+            $this->redirect(static::getUrl(), navigate: false);
+        }
     }
 
     public function savePassword(): void

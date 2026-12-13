@@ -71,7 +71,7 @@ class Transactions extends Page
 
     protected function getFilteredQuery(): Builder
     {
-        $query = Order::query()->with(['device.merk', 'status']);
+        $query = Order::query()->with(['device.merk', 'status', 'teknisi']);
 
         if (! empty($this->startDate)) {
             $query->whereDate('tanggal_order', '>=', $this->startDate);
@@ -93,6 +93,7 @@ class Transactions extends Page
                         $deviceQuery->where('model', 'like', "%{$search}%")
                             ->orWhereHas('merk', fn (Builder $merkQuery) => $merkQuery->where('merk', 'like', "%{$search}%"));
                     })
+                    ->orWhereHas('teknisi', fn (Builder $teknisiQuery) => $teknisiQuery->where('nama', 'like', "%{$search}%"))
                     ->orWhereHas('status', fn (Builder $statusQuery) => $statusQuery->where('nama_status', 'like', "%{$search}%"));
             });
         }
@@ -112,6 +113,7 @@ class Transactions extends Page
                 'Nama Customer',
                 'Nomor Telepon',
                 'Device',
+                'Teknisi',
                 'Status',
                 'Tanggal Transaksi',
                 'Harga Akhir',
@@ -119,6 +121,7 @@ class Transactions extends Page
 
             foreach ($rows as $index => $item) {
                 $deviceLabel = trim(($item->device->merk->merk ?? '') . ' ' . ($item->device->model ?? '')) ?: '-';
+                $teknisiLabel = $item->teknisi->nama ?? '-';
                 $statusLabel = $item->status->nama_status ?? '-';
                 $dateLabel = $item->tanggal_order
                     ? Carbon::parse($item->tanggal_order)->translatedFormat('d F Y')
@@ -130,6 +133,7 @@ class Transactions extends Page
                     $item->nama_customers ?? '-',
                     $item->nomor_telpon ?? '-',
                     $deviceLabel,
+                    $teknisiLabel,
                     $statusLabel,
                     $dateLabel,
                     $priceLabel,

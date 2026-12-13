@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
 use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Override;
 
-class User extends Authenticatable implements MustVerifyEmail, FilamentUser, HasName{
+class User extends Authenticatable implements MustVerifyEmail, FilamentUser, HasName, HasAvatar{
     use HasFactory, Notifiable, HasUuids;
     protected $table = 'users';
     protected $primaryKey = 'id_user';
@@ -25,6 +26,7 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser, Has
         'password',
         'no_telpon',
         'alamat',
+        'profil_pict',
     ];
 
     protected $hidden = [
@@ -73,5 +75,10 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser, Has
 
     public function getFilamentName():string{
         return $this->nama ?? $this->email ?? "User Admin";
+    }
+
+    public function getFilamentAvatarUrl(): ?string
+    {
+        return $this->profil_pict ? asset('storage/' . $this->profil_pict) : null;
     }
 }
