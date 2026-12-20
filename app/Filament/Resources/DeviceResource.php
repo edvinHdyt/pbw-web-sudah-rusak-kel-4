@@ -9,15 +9,15 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use App\Models\Order;
+use Filament\Notifications\Notification;
 
 class DeviceResource extends Resource
 {
     protected static ?string $model = Device::class;
-
     protected static ?int $navigationSort = 4;
     protected static ?string $navigationGroup  = 'Menu Master';
     protected static ?string $navigationIcon = 'heroicon-o-computer-desktop';
-
     protected static ?string $navigationLabel = 'Device Master';
 
     public static function form(Form $form): Form
@@ -61,10 +61,35 @@ class DeviceResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+
                 Tables\Actions\DeleteAction::make()
-                            ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
-                            ->modalSubmitActionLabel('Ya, Hapus Data')
-                            ->modalCancelActionLabel('Batal'),
+                    ->label('Hapus')
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal')
+
+                    // Cek apakah Device digunakan dalam Order
+                    ->disabled(fn (Device $record) =>
+                        Order::where('id_device', $record->getKey())->exists()
+                    )
+                    ->tooltip(fn (Device $record) =>
+                        Order::where('id_device', $record->getKey())->exists()
+                            ? 'Device tidak dapat dihapus karena sudah digunakan dalam Order.'
+                            : 'Hapus Device'
+                    )
+
+                    // Validasi ulang sebelum penghapusan
+                    ->before(function (Device $record, Tables\Actions\DeleteAction $action) {
+                        if (Order::where('id_device', $record->getKey())->exists()) {
+                            Notification::make()
+                                ->danger()
+                                ->title('Device tidak dapat dihapus')
+                                ->body('Device ini masih digunakan dalam data Order.')
+                                ->send();
+
+                            $action->halt();
+                        }
+                    }),
             ]);
     }
 

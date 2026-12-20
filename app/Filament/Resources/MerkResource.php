@@ -9,6 +9,8 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use App\Models\Device;
+use Filament\Notifications\Notification;
 
 class MerkResource extends Resource
 {
@@ -52,15 +54,36 @@ class MerkResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+
                 Tables\Actions\DeleteAction::make()
-                            ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
-                            ->modalSubmitActionLabel('Ya, Hapus Data')
-                            ->modalCancelActionLabel('Batal'),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                    ->label('Hapus')
+                    ->modalHeading('Hapus Merk')
+                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
+                    ->modalSubmitActionLabel('Ya, Hapus Data')
+                    ->modalCancelActionLabel('Batal')
+
+                    // Cek apakah merk sedang digunakan Device
+                    ->disabled(fn (Merk $record) =>
+                        Device::where('id_merk', $record->getKey())->exists()
+                    )
+                    ->tooltip(fn (Merk $record) =>
+                        Device::where('id_merk', $record->getKey())->exists()
+                            ? 'Merk tidak dapat dihapus karena sedang digunakan oleh Device.'
+                            : 'Hapus merk'
+                    )
+
+                    // Pengamanan sebelum delete
+                    ->before(function (Merk $record, Tables\Actions\DeleteAction $action) {
+                        if (Device::where('id_merk', $record->getKey())->exists()) {
+                            Notification::make()
+                                ->danger()
+                                ->title('Merk tidak dapat dihapus')
+                                ->body('Merk ini masih digunakan oleh Device.')
+                                ->send();
+
+                            $action->halt();
+                        }
+                    }),
             ]);
     }
 

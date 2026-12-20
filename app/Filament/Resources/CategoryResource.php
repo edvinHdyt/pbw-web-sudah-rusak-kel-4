@@ -9,6 +9,8 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use App\Models\Device;
+use Filament\Notifications\Notification;
 
 class CategoryResource extends Resource
 {
@@ -53,30 +55,43 @@ class CategoryResource extends Resource
             ])
             ->searchPlaceholder('Cari Kategori')
             ->actions([
-                Tables\Actions\EditAction::make()
-                        ->label('Ubah')
-                        ->icon('heroicon-o-pencil-square')
-                        ->color('primary')
-                        ->link(),
-                Tables\Actions\DeleteAction::make()
-                        ->label('Hapus')
-                        ->icon('heroicon-o-trash')
-                        ->color('danger')
-                        ->link()
-                        ->modalHeading('Hapus Kategori')
-                        ->successNotificationTitle('Kategori berhasil dihapus'),
+                            Tables\Actions\EditAction::make()
+                                ->label('Ubah')
+                                ->icon('heroicon-o-pencil-square')
+                                ->color('primary')
+                                ->link(),
 
-            ])
-            ->actionsColumnLabel("Aksi")
-            ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make()
-                    ->modalHeading('Hapus Kategori')
-                    ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
-                    ->modalSubmitActionLabel('Ya, Hapus Data')
-                    ->modalCancelActionLabel('Batal')
-                    ->successNotificationTitle('Kategori berhasil dihapus'),
-            ])
+                            Tables\Actions\DeleteAction::make()
+                                ->label('Hapus')
+                                ->icon('heroicon-o-trash')
+                                ->color('danger')
+                                ->link()
+                                ->modalHeading('Hapus Kategori')
+                                ->successNotificationTitle('Kategori berhasil dihapus')
 
+                                // Nonaktifkan tombol jika kategori sedang digunakan
+                                ->disabled(fn (Category $record) =>
+                                    Device::where('id_category', $record->getKey())->exists()
+                                )
+                                ->tooltip(fn (Category $record) =>
+                                    Device::where('id_category', $record->getKey())->exists()
+                                        ? 'Kategori tidak dapat dihapus karena sedang digunakan oleh Device.'
+                                        : 'Hapus kategori'
+                                )
+
+                                // Validasi ulang sebelum penghapusan
+                                ->before(function (Category $record, Tables\Actions\DeleteAction $action) {
+                                    if (Device::where('id_category', $record->getKey())->exists()) {
+                                        Notification::make()
+                                            ->danger()
+                                            ->title('Kategori tidak dapat dihapus')
+                                            ->body('Kategori ini masih digunakan oleh Device.')
+                                            ->send();
+
+                                        $action->halt();
+                                    }
+                                }),
+                            ])
             ->defaultSort('created_at', 'asc')
             ->paginated([5, 10, 25]);
     }

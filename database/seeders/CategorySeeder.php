@@ -12,26 +12,21 @@ class CategorySeeder extends Seeder
         $categories = [
             [
                 'nama_category' => 'Laptop',
-                'deskripsi' => 'Perangkat komputer portabel',
             ],
             [
                 'nama_category' => 'PC',
-                'deskripsi' => 'Perangkat komputer meja',
             ],
             [
                 'nama_category' => 'Handphone',
-                'deskripsi' => 'Telephone genggam pintar',
             ],
             [
                 'nama_category' => 'Printer',
-                'deskripsi' => 'Perangkat pencetak dokumen',
             ],
         ];
 
         foreach ($categories as $category) {
             Category::updateOrCreate(
-                ['nama_category' => $category['nama_category']],
-                ['deskripsi' => $category['deskripsi']]
+                ['nama_category' => $category['nama_category']]
             );
         }
     }
