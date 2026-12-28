@@ -78,6 +78,7 @@
                         <th scope="col" class="px-4 py-3 whitespace-nowrap">Device</th>
                         <th scope="col" class="px-4 py-3 whitespace-nowrap">Teknisi</th>
                         <th scope="col" class="px-4 py-3 text-center whitespace-nowrap">Status</th>
+                        <th scope="col" class="px-4 py-3 text-center whitespace-nowrap">Status Pembayaran</th>
                         <th scope="col" class="px-4 py-3 text-center whitespace-nowrap">Tanggal Transaksi</th>
                         <th scope="col" class="px-4 py-3 text-right whitespace-nowrap">Harga Akhir</th>
                     </tr>
@@ -95,6 +96,17 @@
                                 default => 'bg-slate-100 text-slate-700 border-slate-200',
                             };
                             $deviceLabel = trim(($item->device->merk->merk ?? '') . ' ' . ($item->device->model ?? '')) ?: '-';
+
+                            $rawStatusPayment = $item->statusPayment?->status;
+                            $statusPaymentText = $rawStatusPayment instanceof \BackedEnum
+                                ? $rawStatusPayment->value
+                                : (string) ($rawStatusPayment ?? '-');
+
+                            $badgeClassPayment = match ($statusPaymentText) {
+                                'Belum Dibayar' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                'Lunas' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                default => 'bg-slate-100 text-slate-700 border-slate-200',
+                                };
                         @endphp
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="px-4 py-3.5 text-center font-medium text-slate-700 whitespace-nowrap">
@@ -115,6 +127,11 @@
                             <td class="px-4 py-3.5 text-center whitespace-nowrap">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $badgeClass }}">
                                     {{ $statusText }}
+                                </span>
+                            </td>
+                             <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $badgeClassPayment }}">
+                                    {{ $statusPaymentText }}
                                 </span>
                             </td>
                             <td class="px-4 py-3.5 text-center text-slate-600 whitespace-nowrap">

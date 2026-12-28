@@ -71,7 +71,7 @@ class Transactions extends Page
 
     protected function getFilteredQuery(): Builder
     {
-        $query = Order::query()->with(['device.merk', 'status', 'teknisi']);
+        $query = Order::query()->with(['device.merk', 'status', 'teknisi', 'statusPayment']);
 
         if (! empty($this->startDate)) {
             $query->whereDate('tanggal_order', '>=', $this->startDate);
@@ -94,7 +94,8 @@ class Transactions extends Page
                             ->orWhereHas('merk', fn (Builder $merkQuery) => $merkQuery->where('merk', 'like', "%{$search}%"));
                     })
                     ->orWhereHas('teknisi', fn (Builder $teknisiQuery) => $teknisiQuery->where('nama', 'like', "%{$search}%"))
-                    ->orWhereHas('status', fn (Builder $statusQuery) => $statusQuery->where('nama_status', 'like', "%{$search}%"));
+                    ->orWhereHas('status', fn (Builder $statusQuery) => $statusQuery->where('nama_status', 'like', "%{$search}%"))
+                    ->orWhereHas('statusPayment', fn (Builder $statusQuery) => $statusQuery->where('status', 'like', "%{$search}%"));
             });
         }
 
@@ -115,11 +116,17 @@ class Transactions extends Page
                 'Device',
                 'Teknisi',
                 'Status',
+                'Status Pembayaran',
                 'Tanggal Transaksi',
                 'Harga Akhir',
             ]);
 
             foreach ($rows as $index => $item) {
+                $rawStatusPayment = $item->statusPayment?->status;
+                $statusPembayaranLabel = $rawStatusPayment instanceof \BackedEnum
+                    ? $rawStatusPayment->value
+                    : (string) ($rawStatusPayment ?? '-');
+
                 $deviceLabel = trim(($item->device->merk->merk ?? '') . ' ' . ($item->device->model ?? '')) ?: '-';
                 $teknisiLabel = $item->teknisi->nama ?? '-';
                 $statusLabel = $item->status->nama_status ?? '-';
@@ -135,6 +142,7 @@ class Transactions extends Page
                     $deviceLabel,
                     $teknisiLabel,
                     $statusLabel,
+                    $statusPembayaranLabel,
                     $dateLabel,
                     $priceLabel,
                 ]);
