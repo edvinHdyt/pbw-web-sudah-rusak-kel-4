@@ -39,17 +39,10 @@
                        class="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 px-3.5 py-1.5 rounded-full transition">
                         Kontak Kami
                     </a>
-                    @auth
-                        <a href="{{ route('dashboard') }}"
-                           class="bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white px-4 py-1.5 rounded-full font-semibold shadow-sm transition">
-                            Dashboard
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}"
-                           class="bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white px-5 py-1.5 rounded-full font-semibold shadow-sm hover:shadow transition">
-                            Masuk
-                        </a>
-                    @endauth
+                    <a href="{{ route('login') }}"
+                       class="bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white px-5 py-1.5 rounded-full font-semibold shadow-sm hover:shadow transition">
+                        Login
+                    </a>
                 </nav>
             </div>
         </header>
@@ -609,11 +602,11 @@
                                         @endif
                                     </div>
 
-                                    <!-- Right Column: Scannable QR Payment Box -->
+                                    <!-- Right Column: Midtrans QRIS Payment Box (Auto-disappear on expiry, zero page reload) -->
                                     <div class="bg-gradient-to-b from-indigo-50/60 to-white rounded-2xl p-6 border border-indigo-200 text-center space-y-4">
                                         <div>
                                             <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                                                Pembayaran QR Code
+                                                Pembayaran Midtrans QRIS
                                             </span>
                                             <p class="text-xs text-slate-500 mt-1">Total Bayar</p>
                                             <p id="qr_amount_label" class="text-2xl font-extrabold text-slate-900 mt-0.5">
@@ -624,8 +617,8 @@
                                         <div class="flex flex-wrap items-center justify-center gap-2">
                                             <button type="button"
                                                     id="btn_generate_qr"
-                                                    class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white px-5 py-2.5 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer">
-                                                Generate QR Pembayaran
+                                                    class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:bg-indigo-300 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer">
+                                                Generate QRIS Midtrans
                                             </button>
                                             <button type="button"
                                                     id="btn_download_qr"
@@ -634,16 +627,62 @@
                                             </button>
                                         </div>
 
-                                        <div id="qr_code_wrapper" class="pt-2">
-                                            <div id="qr_code_box"
-                                                 class="bg-white p-4 rounded-xl border border-slate-200 inline-flex items-center justify-center min-w-[220px] min-h-[220px] mx-auto shadow-sm">
-                                                <span class="text-xs text-slate-400 max-w-[170px] leading-relaxed">
-                                                    Klik tombol "Generate QR Pembayaran" untuk menampilkan QR Code tagihan.
+                                        <!-- State 1: Idle -->
+                                        <div id="qr_idle_box"
+                                             class="bg-white/80 p-6 rounded-xl border border-dashed border-indigo-200 min-h-[210px] flex items-center justify-center">
+                                            <p class="text-xs text-slate-500 max-w-[230px] leading-relaxed">
+                                                Klik tombol "Generate QRIS Midtrans" untuk menampilkan kode QR pembayaran (berlaku selama 2 menit).
+                                            </p>
+                                        </div>
+
+                                        <!-- State 2: Active Scannable Midtrans QRIS -->
+                                        <div id="qr_active_container" class="hidden pt-1 space-y-3">
+                                            <div class="flex flex-col items-center gap-1">
+                                                <span id="qr_provider_label" class="text-[11px] font-bold uppercase tracking-wider text-indigo-700"></span>
+                                                <span id="qr_order_id_label" class="text-[11px] text-slate-500 font-mono"></span>
+                                            </div>
+
+                                            <div class="flex justify-center">
+                                                <span id="qr_timer_badge"
+                                                      class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                                    Masa Berlaku QR: 02:00
                                                 </span>
                                             </div>
-                                            <p id="qr_caption" class="text-[11px] text-slate-500 mt-3 leading-relaxed hidden">
-                                                Scan QR Code di atas menggunakan kamera ponsel untuk melihat rincian tagihan resmi SudahRusak.
+
+                                            <div id="qr_code_box"
+                                                 class="bg-white p-4 rounded-xl border border-slate-200 inline-flex items-center justify-center min-w-[220px] min-h-[220px] mx-auto shadow-sm">
+                                            </div>
+
+                                            <p class="text-[11px] text-slate-500 leading-relaxed">
+                                                Scan QRIS Midtrans di atas sebelum masa berlaku berakhir.
                                             </p>
+                                        </div>
+
+                                        <!-- State 3: Expired (QR hidden automatically without refreshing the page) -->
+                                        <div id="qr_expired_box"
+                                             class="hidden bg-amber-50 p-6 rounded-xl border border-amber-200 min-h-[180px] flex flex-col items-center justify-center space-y-2">
+                                            <p class="text-xs font-bold text-amber-900">
+                                                Kode QRIS Disembunyikan
+                                            </p>
+                                            <p class="text-xs text-amber-800 max-w-[250px] leading-relaxed">
+                                                Masa berlaku QR Code telah habis dan kode QR disembunyikan otomatis. Silakan klik "Generate Ulang QRIS Midtrans" untuk membuat kode QR baru.
+                                            </p>
+                                        </div>
+
+                                        <!-- State 4: Paid (Settlement / Capture from Midtrans) -->
+                                        <div id="qr_paid_box"
+                                             class="hidden bg-emerald-50 p-6 rounded-xl border border-emerald-200 min-h-[180px] flex flex-col items-center justify-center space-y-1.5">
+                                            <p class="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                                                Status Pembayaran
+                                            </p>
+                                            <p class="text-sm font-bold text-emerald-800">
+                                                Pembayaran Midtrans Berhasil Diterima (Lunas).
+                                            </p>
+                                        </div>
+
+                                        <!-- State 5: Request / Connection Notice -->
+                                        <div id="qr_error_box"
+                                             class="hidden bg-rose-50 p-4 rounded-xl border border-rose-200 text-xs text-rose-800 font-medium">
                                         </div>
                                     </div>
                                 </div>
@@ -865,17 +904,27 @@
                 const btnGenerateQr = document.getElementById('btn_generate_qr');
                 const btnDownloadQr = document.getElementById('btn_download_qr');
                 const qrCodeBox = document.getElementById('qr_code_box');
-                const qrCaption = document.getElementById('qr_caption');
+                const qrIdleBox = document.getElementById('qr_idle_box');
+                const qrActiveContainer = document.getElementById('qr_active_container');
+                const qrExpiredBox = document.getElementById('qr_expired_box');
+                const qrPaidBox = document.getElementById('qr_paid_box');
+                const qrErrorBox = document.getElementById('qr_error_box');
+                const qrProviderLabel = document.getElementById('qr_provider_label');
+                const qrOrderIdLabel = document.getElementById('qr_order_id_label');
+                const qrTimerBadge = document.getElementById('qr_timer_badge');
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
                 @if($order)
                     const orderResi = @json($order->no_resi);
-                    const customerName = @json($order->nama_customers);
-                    const deviceLabelText = @json($deviceLabel);
+                    const qrisCreateUrl = @json(route('customer.midtrans.qris', $order->id_order));
+                    const qrisStatusBaseUrl = @json(url('/lacak-service/' . $order->id_order . '/midtrans-status'));
                     const biayaKonsul = {{ (int) $biayaKonsul }};
                     const repairBiayaNormal = {{ (int) $repairBiayaNormal }};
                     let currentNominal = {{ (int) $estimasiBiaya }};
                     let currentLayanan = @json($matchedPrice?->deskripsi ?? ($isCancelled ? 'Biaya Konsultasi & Pengecekan' : ($order->masalah_ditemukan ?: $order->keluhan)));
                     let lastSvgMarkup = '';
+                    let qrCountdownInterval = null;
+                    let qrPollInterval = null;
 
                     if (currentNominal === 0 && masterPriceSelector && masterPriceSelector.options.length > 0) {
                         const firstOpt = masterPriceSelector.options[masterPriceSelector.selectedIndex];
@@ -884,6 +933,85 @@
                         if (qrAmountLabel) qrAmountLabel.textContent = 'Rp ' + currentNominal.toLocaleString('id-ID');
                         if (invoiceTotalLabel) invoiceTotalLabel.textContent = 'Rp ' + currentNominal.toLocaleString('id-ID');
                         if (invoiceServiceLabel) invoiceServiceLabel.textContent = currentLayanan;
+                    }
+
+                    function stopQrTimers() {
+                        if (qrCountdownInterval) {
+                            clearInterval(qrCountdownInterval);
+                            qrCountdownInterval = null;
+                        }
+                        if (qrPollInterval) {
+                            clearInterval(qrPollInterval);
+                            qrPollInterval = null;
+                        }
+                    }
+
+                    function formatCountdown(seconds) {
+                        const safeSec = Math.max(0, Number(seconds) || 0);
+                        const mins = String(Math.floor(safeSec / 60)).padStart(2, '0');
+                        const secs = String(safeSec % 60).padStart(2, '0');
+                        return mins + ':' + secs;
+                    }
+
+                    function updateTimerBadge(seconds) {
+                        if (!qrTimerBadge) return;
+                        qrTimerBadge.textContent = 'Masa Berlaku QR: ' + formatCountdown(seconds);
+
+                        if (seconds <= 30) {
+                            qrTimerBadge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+                        } else {
+                            qrTimerBadge.className = 'inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200';
+                        }
+                    }
+
+                    function handleQrExpired() {
+                        stopQrTimers();
+                        lastSvgMarkup = '';
+
+                        if (qrCodeBox) qrCodeBox.innerHTML = '';
+                        if (qrActiveContainer) qrActiveContainer.classList.add('hidden');
+                        if (btnDownloadQr) btnDownloadQr.classList.add('hidden');
+                        if (qrIdleBox) qrIdleBox.classList.add('hidden');
+                        if (qrPaidBox) qrPaidBox.classList.add('hidden');
+                        if (qrErrorBox) qrErrorBox.classList.add('hidden');
+                        if (qrExpiredBox) qrExpiredBox.classList.remove('hidden');
+
+                        if (btnGenerateQr) {
+                            btnGenerateQr.disabled = false;
+                            btnGenerateQr.textContent = 'Generate Ulang QRIS Midtrans';
+                        }
+                    }
+
+                    function handleQrPaid() {
+                        stopQrTimers();
+                        lastSvgMarkup = '';
+
+                        if (qrCodeBox) qrCodeBox.innerHTML = '';
+                        if (qrActiveContainer) qrActiveContainer.classList.add('hidden');
+                        if (btnDownloadQr) btnDownloadQr.classList.add('hidden');
+                        if (btnGenerateQr) btnGenerateQr.classList.add('hidden');
+                        if (qrIdleBox) qrIdleBox.classList.add('hidden');
+                        if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
+                        if (qrErrorBox) qrErrorBox.classList.add('hidden');
+                        if (qrPaidBox) qrPaidBox.classList.remove('hidden');
+                    }
+
+                    function resetQrToIdle() {
+                        stopQrTimers();
+                        lastSvgMarkup = '';
+
+                        if (qrCodeBox) qrCodeBox.innerHTML = '';
+                        if (qrActiveContainer) qrActiveContainer.classList.add('hidden');
+                        if (btnDownloadQr) btnDownloadQr.classList.add('hidden');
+                        if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
+                        if (qrPaidBox) qrPaidBox.classList.add('hidden');
+                        if (qrErrorBox) qrErrorBox.classList.add('hidden');
+                        if (qrIdleBox) qrIdleBox.classList.remove('hidden');
+
+                        if (btnGenerateQr) {
+                            btnGenerateQr.disabled = false;
+                            btnGenerateQr.textContent = 'Generate QRIS Midtrans';
+                        }
                     }
 
                     function updateBiayaPreview() {
@@ -916,47 +1044,127 @@
                             if (invoiceTotalLabel) invoiceTotalLabel.textContent = formatted;
                             if (invoiceServiceLabel) invoiceServiceLabel.textContent = currentLayanan;
 
-                            if (lastSvgMarkup !== '') {
-                                renderPaymentQr();
+                            // Hide previous QR immediately if nominal changes so outdated QR is never shown
+                            if (qrActiveContainer && !qrActiveContainer.classList.contains('hidden')) {
+                                resetQrToIdle();
                             }
                         });
                     }
 
-                    function renderPaymentQr() {
-                        if (!qrCodeBox || typeof window.qrcode !== 'function') return;
+                    async function generateMidtransQr() {
+                        if (!btnGenerateQr || !qrCodeBox) return;
 
-                        const formattedNominal = Number(currentNominal).toLocaleString('id-ID');
-                        const payload = [
-                            'SUDAHRUSAK - TAGIHAN SERVIS',
-                            'Resi: #' + orderResi,
-                            'Customer: ' + customerName,
-                            'Perangkat: ' + deviceLabelText,
-                            'Layanan: ' + currentLayanan,
-                            'Total Bayar: Rp ' + formattedNominal,
-                        ].join('\n');
+                        stopQrTimers();
+                        btnGenerateQr.disabled = true;
+                        btnGenerateQr.textContent = 'Memproses Midtrans...';
+                        if (qrErrorBox) qrErrorBox.classList.add('hidden');
 
-                        const qr = window.qrcode(0, 'M');
-                        qr.addData(payload);
-                        qr.make();
+                        try {
+                            const response = await fetch(qrisCreateUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': csrfToken,
+                                },
+                                body: JSON.stringify({
+                                    nominal_harga: currentNominal,
+                                }),
+                            });
 
-                        const svgString = qr.createSvgTag({ cellSize: 5, margin: 4, scalable: true });
-                        qrCodeBox.innerHTML = svgString;
+                            const data = await response.json();
 
-                        const svgEl = qrCodeBox.querySelector('svg');
-                        if (svgEl) {
-                            svgEl.setAttribute('width', '200');
-                            svgEl.setAttribute('height', '200');
-                            svgEl.classList.add('mx-auto', 'block');
-                            lastSvgMarkup = qrCodeBox.innerHTML;
+                            if (!response.ok || !data.success) {
+                                throw new Error(data.message || 'Gagal membuat transaksi Midtrans QRIS.');
+                            }
+
+                            lastSvgMarkup = '';
+                            qrCodeBox.innerHTML = '';
+
+                            if (data.qr_string && typeof window.qrcode === 'function') {
+                                const qr = window.qrcode(0, 'M');
+                                qr.addData(data.qr_string);
+                                qr.make();
+
+                                qrCodeBox.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 4, scalable: true });
+                                const svgEl = qrCodeBox.querySelector('svg');
+                                if (svgEl) {
+                                    svgEl.setAttribute('width', '200');
+                                    svgEl.setAttribute('height', '200');
+                                    svgEl.classList.add('mx-auto', 'block');
+                                    lastSvgMarkup = qrCodeBox.innerHTML;
+                                }
+                            } else if (data.qr_image_url) {
+                                const img = document.createElement('img');
+                                img.src = data.qr_image_url;
+                                img.alt = 'QRIS Midtrans';
+                                img.width = 200;
+                                img.height = 200;
+                                img.className = 'mx-auto block rounded';
+                                qrCodeBox.appendChild(img);
+                            }
+
+                            if (qrProviderLabel) qrProviderLabel.textContent = data.provider || 'Midtrans QRIS';
+                            if (qrOrderIdLabel) qrOrderIdLabel.textContent = 'ID Transaksi: ' + (data.midtrans_order_id || '-');
+
+                            if (qrIdleBox) qrIdleBox.classList.add('hidden');
+                            if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
+                            if (qrPaidBox) qrPaidBox.classList.add('hidden');
+                            if (qrErrorBox) qrErrorBox.classList.add('hidden');
+                            if (qrActiveContainer) qrActiveContainer.classList.remove('hidden');
+
+                            if (btnDownloadQr) {
+                                btnDownloadQr.classList.toggle('hidden', lastSvgMarkup === '');
+                            }
+
+                            btnGenerateQr.disabled = false;
+                            btnGenerateQr.textContent = 'Perbarui QRIS Midtrans';
+
+                            let remainingSeconds = Number(data.expires_in_seconds || 120);
+                            updateTimerBadge(remainingSeconds);
+
+                            qrCountdownInterval = setInterval(function () {
+                                remainingSeconds -= 1;
+                                if (remainingSeconds <= 0) {
+                                    handleQrExpired();
+                                } else {
+                                    updateTimerBadge(remainingSeconds);
+                                }
+                            }, 1000);
+
+                            if (data.mode === 'midtrans_live' && data.midtrans_order_id) {
+                                const statusUrl = qrisStatusBaseUrl + '/' + encodeURIComponent(data.midtrans_order_id);
+                                qrPollInterval = setInterval(async function () {
+                                    try {
+                                        const stRes = await fetch(statusUrl, {
+                                            headers: { 'Accept': 'application/json' },
+                                        });
+                                        if (!stRes.ok) return;
+                                        const stData = await stRes.json();
+                                        const statusVal = String(stData.transaction_status || '').toLowerCase();
+
+                                        if (statusVal === 'settlement' || statusVal === 'capture') {
+                                            handleQrPaid();
+                                        } else if (statusVal === 'expire' || statusVal === 'cancel' || statusVal === 'deny') {
+                                            handleQrExpired();
+                                        }
+                                    } catch (e) {
+                                        // Ignore transient polling hiccup
+                                    }
+                                }, 5000);
+                            }
+                        } catch (err) {
+                            btnGenerateQr.disabled = false;
+                            btnGenerateQr.textContent = 'Generate QRIS Midtrans';
+                            if (qrErrorBox) {
+                                qrErrorBox.textContent = err.message || 'Terjadi kesalahan saat membuat kode QRIS Midtrans.';
+                                qrErrorBox.classList.remove('hidden');
+                            }
                         }
-
-                        if (qrCaption) qrCaption.classList.remove('hidden');
-                        if (btnDownloadQr) btnDownloadQr.classList.remove('hidden');
-                        if (btnGenerateQr) btnGenerateQr.textContent = 'Perbarui QR Pembayaran';
                     }
 
                     if (btnGenerateQr) {
-                        btnGenerateQr.addEventListener('click', renderPaymentQr);
+                        btnGenerateQr.addEventListener('click', generateMidtransQr);
                     }
 
                     if (btnDownloadQr) {
@@ -966,7 +1174,7 @@
                             const url = URL.createObjectURL(blob);
                             const link = document.createElement('a');
                             link.href = url;
-                            link.download = 'QR-SudahRusak-' + orderResi + '.svg';
+                            link.download = 'QRIS-Midtrans-' + orderResi + '.svg';
                             document.body.appendChild(link);
                             link.click();
                             document.body.removeChild(link);
