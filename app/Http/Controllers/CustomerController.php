@@ -346,6 +346,108 @@ class CustomerController extends Controller
     }
 
     /**
+     * Generate a Midtrans Snap token for the official Midtrans payment popup.
+     */
+    public function createMidtransSnap(Request $request, string $id)
+    {
+        $order = Order::with(['device.merk', 'device.category', 'status', 'statusConfirmation'])->findOrFail($id);
+        $masterPrices = Price::orderBy('nominal_harga', 'asc')->get();
+        $biayaKonsul = $this->resolveBiayaKonsul($masterPrices);
+
+        $statusName = strtolower(trim($order->status?->nama_status ?? ''));
+        $confEnum = $order->statusConfirmation?->status;
+        $isCancelled = $statusName === strtolower(EnumStatusOrder::DIBATALKAN->value)
+            || $confEnum === EnumStatusConfirm::DIBATALKAN;
+
+        $matchedPrice = $this->matchMasterPrice($order, $masterPrices, $isCancelled);
+
+        if ($isCancelled) {
+            $grossAmount = $biayaKonsul;
+            $layananLabel = $matchedPrice?->deskripsi ?? 'Biaya Konsultasi & Pengecekan';
+        } elseif (! is_null($order->harga_akhir) && (int) $order->harga_akhir > 0) {
+            $grossAmount = (int) $order->harga_akhir;
+            $layananLabel = $matchedPrice?->deskripsi ?? ($order->masalah_ditemukan ?: $order->keluhan);
+        } elseif ($request->filled('nominal_harga') && (int) $request->input('nominal_harga') > 0) {
+            $selectedMaster = $masterPrices->first(fn (Price $p) => (int) $p->nominal_harga === (int) $request->input('nominal_harga'));
+            $grossAmount = $selectedMaster
+                ? (int) $selectedMaster->nominal_harga
+                : ($matchedPrice ? (int) $matchedPrice->nominal_harga : $biayaKonsul);
+            $layananLabel = $selectedMaster?->deskripsi ?? ($matchedPrice?->deskripsi ?? $order->keluhan);
+        } else {
+            $grossAmount = $matchedPrice ? (int) $matchedPrice->nominal_harga : $biayaKonsul;
+            $layananLabel = $matchedPrice?->deskripsi ?? $order->keluhan;
+        }
+
+        $grossAmount = max(1000, (int) $grossAmount);
+        $expirySeconds = max(15, (int) config('services.midtrans.qris_expiry_seconds', 120));
+        $resiPart = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($order->no_resi ?: substr((string) $order->id_order, 0, 8))));
+        $midtransOrderId = 'SR-' . $resiPart . '-' . now()->format('His') . random_int(10, 99);
+
+        $serverKey = trim((string) config('services.midtrans.server_key'));
+        if ($serverKey === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'MIDTRANS_SERVER_KEY belum diisi di .env.',
+            ], 422);
+        }
+
+        $isProduction = (bool) config('services.midtrans.is_production', false);
+        $snapBaseUrl = $isProduction ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com';
+        $expiryMinutes = max(1, (int) ceil($expirySeconds / 60));
+
+        try {
+            $response = Http::withBasicAuth($serverKey, '')
+                ->acceptJson()
+                ->timeout(15)
+                ->post("{$snapBaseUrl}/snap/v1/transactions", [
+                    'transaction_details' => [
+                        'order_id' => $midtransOrderId,
+                        'gross_amount' => $grossAmount,
+                    ],
+                    'item_details' => [[
+                        'id' => substr((string) ($matchedPrice?->id_price ?? 'SRV-01'), 0, 36),
+                        'price' => $grossAmount,
+                        'quantity' => 1,
+                        'name' => substr((string) $layananLabel, 0, 50),
+                    ]],
+                    'customer_details' => [
+                        'first_name' => substr((string) $order->nama_customers, 0, 50),
+                        'phone' => (string) $order->nomor_telpon,
+                    ],
+                    'expiry' => [
+                        'unit' => 'minutes',
+                        'duration' => $expiryMinutes,
+                    ],
+                ]);
+
+            $data = $response->json() ?? [];
+
+            if ($response->successful() && ! empty($data['token'])) {
+                return response()->json([
+                    'success' => true,
+                    'snap_token' => $data['token'],
+                    'redirect_url' => $data['redirect_url'] ?? null,
+                    'midtrans_order_id' => $midtransOrderId,
+                    'gross_amount' => $grossAmount,
+                    'formatted_amount' => 'Rp ' . number_format($grossAmount, 0, ',', '.'),
+                    'layanan' => $layananLabel,
+                    'expires_in_seconds' => $expirySeconds,
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => $data['error_messages'][0] ?? ($data['status_message'] ?? 'Gagal membuat transaksi Midtrans Snap.'),
+            ], 422);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Koneksi ke Midtrans Snap gagal: ' . $e->getMessage(),
+            ], 502);
+        }
+    }
+
+    /**
      * Check Midtrans Core API transaction status for an active QRIS payment.
      */
     public function checkMidtransStatus(string $id, string $midtransOrderId)

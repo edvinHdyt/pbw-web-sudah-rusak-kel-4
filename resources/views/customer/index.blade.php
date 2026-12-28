@@ -14,6 +14,10 @@
         <!-- Scripts & Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <script src="{{ asset('js/qrcode.min.js') }}"></script>
+        @if(config('services.midtrans.client_key'))
+            <script src="{{ config('services.midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
+                    data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+        @endif
     </head>
     <body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
 
@@ -616,8 +620,13 @@
 
                                         <div class="flex flex-wrap items-center justify-center gap-2">
                                             <button type="button"
-                                                    id="btn_generate_qr"
+                                                    id="btn_pay_snap"
                                                     class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:bg-indigo-300 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer">
+                                                Bayar via Popup Midtrans
+                                            </button>
+                                            <button type="button"
+                                                    id="btn_generate_qr"
+                                                    class="bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2.5 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer">
                                                 Generate QRIS Midtrans
                                             </button>
                                             <button type="button"
@@ -669,15 +678,59 @@
                                             </p>
                                         </div>
 
-                                        <!-- State 4: Paid (Settlement / Capture from Midtrans) -->
+                                        <!-- State 4: Paid (Struk Pembayaran Resmi) -->
                                         <div id="qr_paid_box"
-                                             class="hidden bg-emerald-50 p-6 rounded-xl border border-emerald-200 min-h-[180px] flex flex-col items-center justify-center space-y-1.5">
-                                            <p class="text-xs font-bold text-emerald-900 uppercase tracking-wider">
-                                                Status Pembayaran
-                                            </p>
-                                            <p class="text-sm font-bold text-emerald-800">
-                                                Pembayaran Midtrans Berhasil Diterima (Lunas).
-                                            </p>
+                                             class="hidden bg-emerald-50/70 p-5 rounded-xl border border-emerald-200 text-left space-y-3">
+                                            <div class="text-center border-b border-emerald-200 pb-3">
+                                                <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider">
+                                                    Struk Pembayaran SudahRusak
+                                                </p>
+                                                <p class="text-[11px] text-emerald-700 mt-0.5">
+                                                    Pembayaran Midtrans Berhasil Diterima (LUNAS)
+                                                </p>
+                                            </div>
+                                            <div class="space-y-1.5 text-xs">
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-slate-600">No. Resi</span>
+                                                    <span id="struk_resi" class="font-bold text-slate-900">#{{ $order->no_resi }}</span>
+                                                </div>
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-slate-600">ID Transaksi</span>
+                                                    <span id="struk_order_id" class="font-mono font-semibold text-slate-900">-</span>
+                                                </div>
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-slate-600">Customer</span>
+                                                    <span class="font-semibold text-slate-900">{{ $order->nama_customers }}</span>
+                                                </div>
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-slate-600">Perangkat</span>
+                                                    <span class="font-semibold text-slate-900 text-right">{{ $deviceLabel }}</span>
+                                                </div>
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-slate-600">Layanan</span>
+                                                    <span id="struk_layanan" class="font-semibold text-slate-900 text-right">-</span>
+                                                </div>
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-slate-600">Waktu Bayar</span>
+                                                    <span id="struk_waktu" class="font-semibold text-slate-900">-</span>
+                                                </div>
+                                                <div class="flex justify-between gap-2 border-t border-emerald-200 pt-2 mt-2 text-sm">
+                                                    <span class="font-bold text-emerald-900">Total Dibayar</span>
+                                                    <span id="struk_total" class="font-extrabold text-emerald-700">-</span>
+                                                </div>
+                                            </div>
+                                            <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
+                                                <button type="button"
+                                                        id="btn_download_struk"
+                                                        class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer">
+                                                    Download Struk
+                                                </button>
+                                                <button type="button"
+                                                        onclick="window.print()"
+                                                        class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">
+                                                    Cetak Struk
+                                                </button>
+                                            </div>
                                         </div>
 
                                         <!-- State 5: Request / Connection Notice -->
@@ -901,6 +954,7 @@
                 const qrAmountLabel = document.getElementById('qr_amount_label');
                 const invoiceTotalLabel = document.getElementById('invoice_total_label');
                 const invoiceServiceLabel = document.getElementById('invoice_service_label');
+                const btnPaySnap = document.getElementById('btn_pay_snap');
                 const btnGenerateQr = document.getElementById('btn_generate_qr');
                 const btnDownloadQr = document.getElementById('btn_download_qr');
                 const qrCodeBox = document.getElementById('qr_code_box');
@@ -917,12 +971,14 @@
                 @if($order)
                     const orderResi = @json($order->no_resi);
                     const qrisCreateUrl = @json(route('customer.midtrans.qris', $order->id_order));
+                    const snapCreateUrl = @json(route('customer.midtrans.snap', $order->id_order));
                     const qrisStatusBaseUrl = @json(url('/lacak-service/' . $order->id_order . '/midtrans-status'));
                     const biayaKonsul = {{ (int) $biayaKonsul }};
                     const repairBiayaNormal = {{ (int) $repairBiayaNormal }};
                     let currentNominal = {{ (int) $estimasiBiaya }};
                     let currentLayanan = @json($matchedPrice?->deskripsi ?? ($isCancelled ? 'Biaya Konsultasi & Pengecekan' : ($order->masalah_ditemukan ?: $order->keluhan)));
                     let lastSvgMarkup = '';
+                    let activeMidtransOrderId = '';
                     let qrCountdownInterval = null;
                     let qrPollInterval = null;
 
@@ -982,7 +1038,7 @@
                         }
                     }
 
-                    function handleQrPaid() {
+                    function handleQrPaid(midtransOrderId) {
                         stopQrTimers();
                         lastSvgMarkup = '';
 
@@ -990,9 +1046,21 @@
                         if (qrActiveContainer) qrActiveContainer.classList.add('hidden');
                         if (btnDownloadQr) btnDownloadQr.classList.add('hidden');
                         if (btnGenerateQr) btnGenerateQr.classList.add('hidden');
+                        if (btnPaySnap) btnPaySnap.classList.add('hidden');
                         if (qrIdleBox) qrIdleBox.classList.add('hidden');
                         if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
                         if (qrErrorBox) qrErrorBox.classList.add('hidden');
+
+                        const strukOrderId = document.getElementById('struk_order_id');
+                        const strukLayanan = document.getElementById('struk_layanan');
+                        const strukWaktu = document.getElementById('struk_waktu');
+                        const strukTotal = document.getElementById('struk_total');
+
+                        if (strukOrderId) strukOrderId.textContent = midtransOrderId || activeMidtransOrderId || '-';
+                        if (strukLayanan) strukLayanan.textContent = currentLayanan || '-';
+                        if (strukWaktu) strukWaktu.textContent = new Date().toLocaleString('id-ID');
+                        if (strukTotal) strukTotal.textContent = 'Rp ' + Number(currentNominal).toLocaleString('id-ID');
+
                         if (qrPaidBox) qrPaidBox.classList.remove('hidden');
                     }
 
@@ -1105,7 +1173,8 @@
                             }
 
                             if (qrProviderLabel) qrProviderLabel.textContent = data.provider || 'Midtrans QRIS';
-                            if (qrOrderIdLabel) qrOrderIdLabel.textContent = 'ID Transaksi: ' + (data.midtrans_order_id || '-');
+                            activeMidtransOrderId = data.midtrans_order_id || '';
+                            if (qrOrderIdLabel) qrOrderIdLabel.textContent = 'ID Transaksi: ' + (activeMidtransOrderId || '-');
 
                             if (qrIdleBox) qrIdleBox.classList.add('hidden');
                             if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
@@ -1167,6 +1236,76 @@
                         btnGenerateQr.addEventListener('click', generateMidtransQr);
                     }
 
+                    if (btnPaySnap) {
+                        btnPaySnap.addEventListener('click', async function () {
+                            stopQrTimers();
+                            btnPaySnap.disabled = true;
+                            btnPaySnap.textContent = 'Membuka Midtrans...';
+                            if (qrErrorBox) qrErrorBox.classList.add('hidden');
+
+                            try {
+                                const response = await fetch(snapCreateUrl, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': csrfToken,
+                                    },
+                                    body: JSON.stringify({
+                                        nominal_harga: currentNominal,
+                                    }),
+                                });
+
+                                const data = await response.json();
+
+                                if (!response.ok || !data.success || !data.snap_token) {
+                                    throw new Error(data.message || 'Gagal membuat transaksi Midtrans Snap.');
+                                }
+
+                                btnPaySnap.disabled = false;
+                                btnPaySnap.textContent = 'Bayar via Popup Midtrans';
+                                activeMidtransOrderId = data.midtrans_order_id || '';
+
+                                if (typeof window.snap !== 'undefined' && typeof window.snap.pay === 'function') {
+                                    window.snap.pay(data.snap_token, {
+                                        onSuccess: function () {
+                                            handleQrPaid(data.midtrans_order_id);
+                                        },
+                                        onPending: function () {
+                                            if (qrIdleBox) qrIdleBox.classList.add('hidden');
+                                            if (qrExpiredBox) qrExpiredBox.classList.add('hidden');
+                                            if (qrErrorBox) {
+                                                qrErrorBox.className = 'bg-amber-50 p-4 rounded-xl border border-amber-200 text-xs text-amber-800 font-medium';
+                                                qrErrorBox.textContent = 'Pembayaran sedang menunggu penyelesaian (ID: ' + data.midtrans_order_id + ').';
+                                                qrErrorBox.classList.remove('hidden');
+                                            }
+                                        },
+                                        onError: function () {
+                                            if (qrErrorBox) {
+                                                qrErrorBox.className = 'bg-rose-50 p-4 rounded-xl border border-rose-200 text-xs text-rose-800 font-medium';
+                                                qrErrorBox.textContent = 'Pembayaran Midtrans gagal diproses. Silakan coba lagi.';
+                                                qrErrorBox.classList.remove('hidden');
+                                            }
+                                        },
+                                        onClose: function () {
+                                            // User closed popup without finishing payment
+                                        }
+                                    });
+                                } else if (data.redirect_url) {
+                                    window.open(data.redirect_url, '_blank');
+                                }
+                            } catch (err) {
+                                btnPaySnap.disabled = false;
+                                btnPaySnap.textContent = 'Bayar via Popup Midtrans';
+                                if (qrErrorBox) {
+                                    qrErrorBox.className = 'bg-rose-50 p-4 rounded-xl border border-rose-200 text-xs text-rose-800 font-medium';
+                                    qrErrorBox.textContent = err.message || 'Terjadi kesalahan saat membuka popup Midtrans.';
+                                    qrErrorBox.classList.remove('hidden');
+                                }
+                            }
+                        });
+                    }
+
                     if (btnDownloadQr) {
                         btnDownloadQr.addEventListener('click', function () {
                             if (!lastSvgMarkup) return;
@@ -1179,6 +1318,86 @@
                             link.click();
                             document.body.removeChild(link);
                             URL.revokeObjectURL(url);
+                        });
+                    }
+
+                    const btnDownloadStruk = document.getElementById('btn_download_struk');
+                    if (btnDownloadStruk) {
+                        btnDownloadStruk.addEventListener('click', function () {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = 640;
+                            canvas.height = 500;
+                            const ctx = canvas.getContext('2d');
+                            if (!ctx) return;
+
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                            ctx.strokeStyle = '#10b981';
+                            ctx.lineWidth = 4;
+                            ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+
+                            ctx.fillStyle = '#065f46';
+                            ctx.font = 'bold 22px sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('STRUK PEMBAYARAN SUDAHRUSAK', canvas.width / 2, 66);
+
+                            ctx.fillStyle = '#047857';
+                            ctx.font = '14px sans-serif';
+                            ctx.fillText('Pembayaran Midtrans Berhasil Diterima (LUNAS)', canvas.width / 2, 92);
+
+                            ctx.strokeStyle = '#a7f3d0';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(48, 114);
+                            ctx.lineTo(canvas.width - 48, 114);
+                            ctx.stroke();
+
+                            const rows = [
+                                ['No. Resi', '#' + orderResi],
+                                ['ID Transaksi', document.getElementById('struk_order_id')?.textContent || '-'],
+                                ['Customer', @json($order->nama_customers)],
+                                ['Perangkat', @json($deviceLabel)],
+                                ['Layanan', document.getElementById('struk_layanan')?.textContent || '-'],
+                                ['Waktu Bayar', document.getElementById('struk_waktu')?.textContent || '-'],
+                            ];
+
+                            let y = 156;
+                            rows.forEach(([label, val]) => {
+                                ctx.textAlign = 'left';
+                                ctx.fillStyle = '#475569';
+                                ctx.font = '15px sans-serif';
+                                ctx.fillText(label, 48, y);
+
+                                ctx.textAlign = 'right';
+                                ctx.fillStyle = '#0f172a';
+                                ctx.font = 'bold 15px sans-serif';
+                                ctx.fillText(String(val).slice(0, 42), canvas.width - 48, y);
+                                y += 38;
+                            });
+
+                            ctx.strokeStyle = '#a7f3d0';
+                            ctx.beginPath();
+                            ctx.moveTo(48, y - 8);
+                            ctx.lineTo(canvas.width - 48, y - 8);
+                            ctx.stroke();
+
+                            ctx.textAlign = 'left';
+                            ctx.fillStyle = '#064e3b';
+                            ctx.font = 'bold 18px sans-serif';
+                            ctx.fillText('Total Dibayar', 48, y + 28);
+
+                            ctx.textAlign = 'right';
+                            ctx.fillStyle = '#047857';
+                            ctx.font = 'bold 20px sans-serif';
+                            ctx.fillText(document.getElementById('struk_total')?.textContent || '-', canvas.width - 48, y + 28);
+
+                            const link = document.createElement('a');
+                            link.download = 'Struk-SudahRusak-' + orderResi + '.png';
+                            link.href = canvas.toDataURL('image/png');
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
                         });
                     }
                 @endif

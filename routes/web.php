@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [CustomerController::class, 'index'])->name('customer.index');
 Route::post('/lacak-service/{id}', [CustomerController::class, 'update'])->name('customer.update');
 Route::post('/lacak-service/{id}/midtrans-qris', [CustomerController::class, 'createMidtransQris'])->name('customer.midtrans.qris');
+Route::post('/lacak-service/{id}/midtrans-snap', [CustomerController::class, 'createMidtransSnap'])->name('customer.midtrans.snap');
 Route::get('/lacak-service/{id}/midtrans-status/{midtransOrderId}', [CustomerController::class, 'checkMidtransStatus'])->name('customer.midtrans.status');
 
 Route::get('/dashboard', function () {
