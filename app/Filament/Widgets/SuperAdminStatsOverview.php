@@ -8,22 +8,33 @@ use App\Utils\CheckRole;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Facades\Auth;
 
 class SuperAdminStatsOverview extends BaseWidget
 {
     use InteractsWithPageFilters;
+
     protected static ?string $pollingInterval = null;
     protected static ?int $sort = 1;
+
     protected function getStats(): array
     {
-       $year = (int) ($this->filters['tanggal_order'] ?? now()->year);
+        $year = (int) ($this->filters['tanggal_order'] ?? now()->year);
+        $user = Auth::user();
 
-       $counts = Order::query()
-            ->join('status_orders', 'orders.id_status', '=', 'status_orders.id_status_order') // sesuaikan nama tabel & FK jika berbeda
+        $query = Order::query()
+            ->join('status_orders', 'orders.id_status', '=', 'status_orders.id_status_order')
             ->whereBetween('orders.tanggal_order', [
                 "{$year}-01-01",
                 "{$year}-12-31",
-            ])
+            ]);
+
+        if (CheckRole::CheckIfTeknisi() && $user) {
+            $teknisiId = $user->id_user ?? $user->getKey();
+            $query->where('orders.id_teknisi', $teknisiId);
+        }
+
+        $counts = $query
             ->selectRaw('status_orders.nama_status, COUNT(*) as total')
             ->groupBy('status_orders.nama_status')
             ->pluck('total', 'nama_status');
@@ -51,6 +62,8 @@ class SuperAdminStatsOverview extends BaseWidget
 
     public static function canView(): bool
     {
-        return CheckRole::CheckIfSuperAdmin();
+        return CheckRole::CheckIfSuperAdmin()
+            || CheckRole::CheckIfAdmin()
+            || CheckRole::CheckIfTeknisi();
     }
 }
