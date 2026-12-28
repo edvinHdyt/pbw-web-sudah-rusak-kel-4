@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EnumStatusOrder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,7 @@ class Order extends Model
     protected $keyType = 'string';
 
     protected $fillable = [
-        'id_teknisi', 'id_device', 'id_status', 'id_tipe_pengiriman', 'id_conf_status',
+        'id_teknisi', 'id_device', 'id_status', 'id_tipe_pengiriman','id_status_bayar', 'id_conf_status',
         'harga_akhir', 'keluhan', 'masalah_ditemukan', 'tanggal_order',
         'alamat', 'nomor_telpon', 'nama_customers', 'no_resi',
     ];
@@ -56,9 +57,18 @@ class Order extends Model
         return $this->belongsTo(StatusConfirmation::class, 'id_conf_status', 'id_conf_status');
     }
 
+    public function statusPayment():BelongsTo
+    {
+        return $this->belongsTo(StatusPayment::class, 'id_status_bayar', 'id_status_bayar');
+    }
+
     protected static function booted(): void
     {
         static::creating(function (Order $order) {
+            if (filled($order->no_resi)){
+                return;
+            }
+
             $resi = strtoupper(substr($order->getKey(), 0, 8));
 
             while (static::where('no_resi', $resi)->exists()) {
@@ -66,6 +76,11 @@ class Order extends Model
             }
 
             $order->no_resi = $resi;
+            if (blank($order->id_status)) {
+                $order->id_status = StatusOrder::query()
+                    ->where('nama_status', EnumStatusOrder::MENUNGGU_KONFIRMASI->value)
+                    ->value('id_status_order');
+            }
         });
     }
 }

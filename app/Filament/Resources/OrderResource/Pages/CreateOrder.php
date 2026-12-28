@@ -3,10 +3,13 @@
 namespace App\Filament\Resources\OrderResource\Pages;
 
 use App\Filament\Resources\OrderResource;
+use App\Filament\Resources\OrderResource\Pages\Concern\HasSelectTeknisiAction;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateOrder extends CreateRecord
 {
+    use HasSelectTeknisiAction;
+
     protected static string $resource = OrderResource::class;
 
     protected static ?string $title = 'Pesanan Baru';

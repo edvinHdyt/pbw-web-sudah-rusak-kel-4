@@ -92,3 +92,18 @@
     left: 150%;
     transition: left 1s;
 }
+
+.status-badge-wrap .fi-badge {
+    max-width: 112px;
+    white-space: normal !important;
+    text-align: center;
+    line-height: 1.25;
+}
+
+/* Membuka kunci nowrap / truncate pada span teks di dalam fi-badge */
+.status-badge-wrap .fi-badge span {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    text-align: center;
+}

@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\EnumsStatusTeknisi;
 use App\Enums\EnumStatusOrder;
 use App\Enums\EnumStatusConfirm;
+use App\Enums\EnumStatusPayment;
 use App\Filament\Resources\OrderResource\Pages;
 use App\Models\Order;
 use App\Models\StatusConfirmation;
@@ -13,6 +14,7 @@ use App\Models\StatusTeknisi;
 use App\Models\Teknisi;
 use App\Models\Price;
 use App\Models\StatusOrder;
+use App\Models\StatusPayment;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -24,6 +26,9 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Forms\Set;
+use Filament\Infolists\Components\Section;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Infolist;
 
 class OrderResource extends Resource
 {
@@ -109,12 +114,65 @@ class OrderResource extends Resource
                 ->getOptionLabelFromRecordUsing(fn ($record) =>
                         "{$record->model} - {$record->merk?->merk} - {$record->category?->first()?->nama_category}"
                     )
-                
+
                 ->required()
                 ->disabled($locked),
 
             Forms\Components\Select::make('id_status')
-                ->label('Status')->relationship('status', 'nama_status')->required(),
+                ->label('Status')
+                ->options(fn (): array => StatusOrder::query()
+                    ->orderBy('nama_status')
+                    ->pluck('nama_status', 'id_status_order')
+                    ->all()
+                )
+                ->default(fn (): ?string => StatusOrder::query()
+                    ->where('nama_status', EnumStatusOrder::MENUNGGU_KONFIRMASI->value)
+                    ->value('id_status_order')
+                )
+                ->selectablePlaceholder(false)
+                ->required()
+                ->dehydrated()
+                ->live()
+                ->afterStateUpdated(function (?string $state, Forms\Get $get, Forms\Set $set, $livewire): void {
+                    if (blank($state)) {
+                        return;
+                    }
+
+                    $menungguId = StatusOrder::query()
+                        ->where('nama_status', EnumStatusOrder::MENUNGGU_KONFIRMASI->value)
+                        ->value('id_status_order');
+
+                    // Lewati pengecekan jika status yang dipilih adalah Menunggu Konfirmasi
+                    if ((string) $state === (string) $menungguId) {
+                        $set('id_status', $state);
+                        return;
+                    }
+
+                    // Jika teknisi belum dipilih, kembalikan status lalu buka modal
+                    if (blank($get('id_teknisi'))) {
+                        $set('id_status', $menungguId);
+
+                        $livewire->mountAction('pilihTeknisi', [
+                            'target_status' => $state,
+                        ]);
+                    }
+                })
+                ->required(function (Forms\Get $get): bool {
+                    $selectedStatus = $get('id_status');
+
+                    if (blank($selectedStatus)) {
+                        return false;
+                    }
+
+                    $menungguId = StatusOrder::query()
+                        ->where('nama_status', EnumStatusOrder::MENUNGGU_KONFIRMASI->value)
+                        ->value('id_status_order');
+
+                    return (string) $selectedStatus !== (string) $menungguId;
+                })
+                ->validationMessages([
+                    'required' => 'Pilih teknisi terlebih dahulu sebelum mengubah status.',
+                ]),
 
             Forms\Components\Select::make('id_tipe_pengiriman')
                 ->label('Tipe Pengiriman')
@@ -124,6 +182,20 @@ class OrderResource extends Resource
             Forms\Components\Select::make('id_teknisi')
                 ->label('Teknisi')
                 ->options(self::teknisiOptions())
+                ->live()
+                ->afterStateUpdated(function (?string $state, Set $set, ?Order $record): void {
+                    if (blank($state)) {
+                        $statusOrder = StatusOrder::where('nama_status', EnumStatusOrder::MENUNGGU_KONFIRMASI)->get()->first();
+                        $set('id_status', $statusOrder->id_status_order);
+
+                        // self::manipulateStatusTeknisi($state, EnumsStatusTeknisi::TERSEDIA);
+
+                        return;
+                    }
+
+                    // self::manipulateStatusTeknisi($state, EnumsStatusTeknisi::TIDAK_TERSEDIA);
+
+                })
                 ->disabled(fn (?Order $record) => self::isTeknisiOptionDisable($record))
                 ->disableOptionWhen(fn (string $value) => self::checkAvailabelTeknisi($value)),
 
@@ -162,6 +234,27 @@ class OrderResource extends Resource
                     }
                 })
                 ->disabled($locked),
+            Forms\Components\Select::make('id_status_bayar')
+                ->label('Status Pembayaran')
+                ->options(fn (): array => StatusPayment::query()
+                    ->orderBy('status')
+                    ->get()
+                    ->mapWithKeys(fn (StatusPayment $record) => [
+                        $record->id_status_bayar => $record->status instanceof \BackedEnum
+                            ? $record->status->value
+                            : (string) ($record->status ?? '-'),
+                    ])
+                    ->all()
+                )
+                ->default(fn (): ?string => StatusPayment::query()
+                    ->where('status', EnumStatusPayment::BELUM_DIBAYAR->value)
+                    ->value('id_status_bayar')
+                )
+                ->disabled()
+                ->dehydrated()
+                ->required()
+                ->visible(fn () => ! self::isTeknisi()),
+
             Forms\Components\TextInput::make('harga_akhir')
                 ->label('Harga Akhir')->numeric()->prefix('Rp')
                 ->disabled($locked),
@@ -184,6 +277,7 @@ class OrderResource extends Resource
                         Stack::make([
                             Tables\Columns\TextColumn::make('nama_customers')
                                 ->weight(FontWeight::Medium)
+                                ->wrap()
                                 ->searchable(),
                             Tables\Columns\TextColumn::make('tanggal_order')
                                 ->date('d M Y')
@@ -196,6 +290,9 @@ class OrderResource extends Resource
                             ->alignEnd()
                             ->grow(false)
                             ->searchable()
+                            ->wrap()
+                            ->alignment('end') // atau Alignment::End jika memakai enum Filament
+                            ->extraAttributes(['class' => 'status-badge-wrap'])
                             ->color(fn (?string $state) => match (strtolower($state ?? '')) {
                                 'menunggu konfirmasi' => 'warning',
                                 'pengecekan'          => 'info',
@@ -267,6 +364,14 @@ class OrderResource extends Resource
 
             ->recordClasses(fn () => 'card-shine')
             ->actions([
+                Tables\Actions\ViewAction::make()
+                    ->label('Detail')
+                    ->icon('heroicon-o-eye')
+                    ->color('gray')
+                    ->slideOver()
+                    ->modalHeading(fn (Order $record) => 'Detail Pesanan #' . ($record->no_resi ?? $record->id_order))
+                    ->modalCancelActionLabel('Tutup')
+                    ->modalWidth('lg'),
                 Tables\Actions\DeleteAction::make()
                     ->label('Hapus')
                     ->visible(fn () => ! self::isTeknisi())
@@ -278,6 +383,122 @@ class OrderResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->paginated([6, 12, 24]);
+    }
+
+    public static function infolist(Infolist $infolist): Infolist
+    {
+        return $infolist
+            ->schema([
+                Section::make('Informasi Pelanggan')
+                    ->columns(2)
+                    ->schema([
+                        TextEntry::make('no_resi')
+                            ->label('No. Resi')
+                            ->icon('heroicon-m-hashtag')
+                            ->copyable()
+                            ->placeholder('-'),
+
+                        TextEntry::make('tanggal_order')
+                            ->label('Tanggal Order')
+                            ->date('d M Y')
+                            ->placeholder('-'),
+
+                        TextEntry::make('nama_customers')
+                            ->label('Nama Customer'),
+
+                        TextEntry::make('nomor_telpon')
+                            ->label('No. Handphone')
+                            ->icon('heroicon-m-phone')
+                            ->color('success')
+                            ->url(fn (Order $record) => 'https://wa.me/' . self::waNumber($record->nomor_telpon)
+                                . '?text=' . urlencode("Halo {$record->nama_customers}, ini dari tempat service mengenai pesanan Anda."))
+                            ->openUrlInNewTab()
+                            ->visible(fn () => ! self::isTeknisi()),
+
+                        TextEntry::make('alamat')
+                            ->label('Alamat Lengkap')
+                            ->icon('heroicon-m-map-pin')
+                            ->columnSpanFull()
+                            ->placeholder('-'),
+                    ]),
+
+                Section::make('Perangkat & Keluhan')
+                    ->columns(2)
+                    ->schema([
+                        TextEntry::make('device.model')
+                            ->label('Device')
+                            ->icon('heroicon-m-cpu-chip')
+                            ->formatStateUsing(fn ($state, Order $record) => trim(implode(' - ', array_filter([
+                                $record->device?->model,
+                                $record->device?->merk?->merk,
+                                $record->device?->category?->nama_category,
+                            ]))) ?: '-')
+                            ->columnSpanFull(),
+
+                        TextEntry::make('ShippingType.nama_tipe_pengiriman')
+                            ->label('Tipe Pengiriman')
+                            ->placeholder('-'),
+
+                        TextEntry::make('teknisi.nama')
+                            ->label('Teknisi')
+                            ->placeholder('Belum ditugaskan'),
+
+                        TextEntry::make('keluhan')
+                            ->label('Keluhan Lengkap')
+                            ->columnSpanFull()
+                            ->placeholder('-'),
+
+                        TextEntry::make('masalah_ditemukan')
+                            ->label('Masalah Ditemukan')
+                            ->columnSpanFull()
+                            ->placeholder('Belum diisi teknisi'),
+                    ]),
+
+                Section::make('Status & Biaya')
+                    ->columns(2)
+                    ->schema([
+                        TextEntry::make('status.nama_status')
+                            ->label('Status Pengerjaan')
+                            ->badge()
+                            ->color(fn (?string $state) => match (strtolower($state ?? '')) {
+                                'menunggu konfirmasi' => 'warning',
+                                'pengecekan'          => 'info',
+                                'proses service'      => 'primary',
+                                'selesai'             => 'success',
+                                'dibatalkan'          => 'danger',
+                                default               => 'gray',
+                            })
+                            ->placeholder('-'),
+
+                        TextEntry::make('statusConfirmation.status')
+                            ->label('Konfirmasi Pelanggan')
+                            ->badge()
+                            ->formatStateUsing(fn ($state) => $state instanceof \BackedEnum ? $state->value : ($state ?? '-'))
+                            ->color(fn (?\App\Enums\EnumStatusConfirm $state) => match ($state) {
+                                \App\Enums\EnumStatusConfirm::MENUNGGU_KONFIRMASI => 'info',
+                                \App\Enums\EnumStatusConfirm::DILANJUTKAN         => 'primary',
+                                \App\Enums\EnumStatusConfirm::DIBATALKAN          => 'danger',
+                                default                                           => 'gray',
+                            })
+                            ->placeholder('-'),
+
+                        TextEntry::make('statusPayment.status')
+                            ->label('Status Pembayaran')
+                            ->badge()
+                            ->color(fn (?\App\Enums\EnumStatusPayment $state) => match ($state) {
+                                \App\Enums\EnumStatusPayment::BELUM_DIBAYAR     => 'danger',
+                                \App\Enums\EnumStatusPayment::LUNAS             => 'info',
+                                default                                         => 'gray',
+                            })
+                            ->visible(fn () => ! self::isTeknisi()),
+
+                        TextEntry::make('harga_akhir')
+                            ->label('Harga Akhir')
+                            ->money('IDR')
+                            ->placeholder('Belum ditentukan')
+                            ->columnSpanFull(),
+                    ]),
+            ]);
     }
 
     protected static function teknisiOptions(): array
@@ -332,6 +553,16 @@ class OrderResource extends Resource
         return $isDisabled;
     }
 
+    private static function manipulateStatusTeknisi(string $id, EnumsStatusTeknisi $status):void
+    {
+        if ($id){
+            $statusTeknisi = StatusTeknisi::where('status', $status)->first();
+            $teknisi = Teknisi::where('id_user', $id)->first();
+            $teknisi->id_status_teknisi = $statusTeknisi->id_status_teknisi;
+            $teknisi->save();
+        }
+    }
+
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();
@@ -347,7 +578,7 @@ class OrderResource extends Resource
         if($order->id_teknisi){
             $statusOrder = $order->status()->get()->first();
 
-            if($statusOrder->nama_status == EnumStatusOrder::SELESAI->value || $statusOrder->nama_status == EnumStatusOrder::DIBATALKAN->value){
+            if($statusOrder != null && $statusOrder->nama_status == EnumStatusOrder::SELESAI->value || $statusOrder->nama_status == EnumStatusOrder::DIBATALKAN->value){
                 $statusTeknisi = StatusTeknisi::where('status', EnumsStatusTeknisi::TERSEDIA)->first();
                 $teknisi = Teknisi::where('id_user', $order->id_teknisi)->first();
                 $teknisi->id_status_teknisi =  $statusTeknisi->id_status_teknisi;
@@ -366,10 +597,7 @@ class OrderResource extends Resource
         $idTeknisi = $order->id_teknisi;
 
         if($idTeknisi){
-            $statusTeknisi = StatusTeknisi::where('status', EnumsStatusTeknisi::TERSEDIA)->first();
-            $teknisi = Teknisi::where('id_user', $idTeknisi)->first();
-            $teknisi->id_status_teknisi = $statusTeknisi->id_status_teknisi;
-            $teknisi->save();
+            self::manipulateStatusTeknisi($idTeknisi, EnumsStatusTeknisi::TERSEDIA);
         }
     }
 

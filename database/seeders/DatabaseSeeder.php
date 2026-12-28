@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    // use WithoutModelEvents;
 
     public function run(): void
     {
@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             DeviceSeeder::class,
             PriceConsultationSeeder::class,
             StatusConfirmationSeeder::class,
+            StatusPaymentSeeder::class,
             CardOrderSeeder::class,
         ]);
 
@@ -115,7 +116,7 @@ class DatabaseSeeder extends Seeder
             StatusTeknisiSeeder::class,
             TeknisiSeeder::class,
 
-            
+
         ]);
     }
 }

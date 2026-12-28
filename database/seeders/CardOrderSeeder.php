@@ -3,11 +3,13 @@
 namespace Database\Seeders;
 
 use App\Enums\EnumStatusConfirm;
+use App\Enums\EnumStatusPayment;
 use App\Models\Device;
 use App\Models\Order;
 use App\Models\ShippingType;
 use App\Models\StatusConfirmation;
 use App\Models\StatusOrder;
+use App\Models\StatusPayment;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -60,6 +62,8 @@ class CardOrderSeeder extends Seeder
 
         $statusConfirm = StatusConfirmation::where('status', EnumStatusConfirm::MENUNGGU_KONFIRMASI)->get()->first();
 
+        $statusPayment = StatusPayment::where("status", EnumStatusPayment::BELUM_DIBAYAR)->get()->first();
+
         foreach ($customers as $i => [$nama, $telp, $alamat]) {
             $dicek = fake()->boolean(60);
 
@@ -69,6 +73,7 @@ class CardOrderSeeder extends Seeder
                 'id_device'          => $deviceIds->random(),
                 'id_status'          => $statusIds->random(),
                 'id_tipe_pengiriman' => $shippingIds->isNotEmpty() ? $shippingIds->random() : null,
+                'id_status_bayar'    => $statusPayment->id_status_bayar,
                 'id_conf_status'      => $statusConfirm->id_conf_status,
                 'harga_akhir'        => $dicek ? fake()->randomElement([75000, 150000, 250000, 450000, 850000]) : null,
                 'keluhan'            => fake()->randomElement($keluhan),
