@@ -68,9 +68,13 @@ class RegisteredUserController extends Controller
 
             event(new Registered($user));
 
-            Auth::login($user);
+            // Auth::login($user);
 
-            return redirect()->intended('/admin');
+            // return redirect()->intended('/admin');
+            return back()->with("message", [
+                "title" => "Pendaftaran berhasil!",
+                "subtitle" => "Akun anda sedang di cek oleh Super Admin, silahkan tunggu dan verifikasi email terlebih dahulu"
+            ]);
         } catch (\Throwable $th) {
             return back()->with('error', $th->getMessage());
         }

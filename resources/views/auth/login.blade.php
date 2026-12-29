@@ -5,9 +5,19 @@
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
+    @if (is_array(session('message')))
+        <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800" role="alert">
+            <h3 class="text-sm font-semibold">
+                {{ session('message.title') }}
+            </h3>
+            <p class="mt-1 text-sm">
+                {{ session('message.subtitle') }}
+            </p>
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
-
 
         <div>
             <label for="login" class="block text-sm font-medium text-gray-700 mb-1.5">

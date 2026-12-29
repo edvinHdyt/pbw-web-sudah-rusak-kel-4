@@ -6,6 +6,8 @@ use App\Filament\Resources\UserManagementResource\Pages;
 use App\Models\StatusTeknisi;
 use App\Models\Teknisi;
 use App\Models\User;
+use App\Models\Roles;
+use App\Models\UserRoles;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -15,6 +17,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Select;
 use Illuminate\Database\Eloquent\Model;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Hash;
 
 
@@ -98,18 +101,59 @@ class UserManagementResource extends Resource
                         ->searchable(),
             ])
             ->filters([
-                //
             ])
             ->emptyStateHeading('Belum ada data pengguna')
             ->searchPlaceholder('Cari Nama atau Role')
             ->actions([
+                Tables\Actions\Action::make('acc')
+                ->label('Terima') // atau ganti menjadi 'ACC'
+                ->icon('heroicon-o-check-circle')
+                ->color('success')
+                ->visible(fn (User $record): bool => ! $record->is_accepted)
+                ->authorize(function (User $record): bool {
+                    $role = auth()->user()?->roles[0]->nama_role;
+
+                    return ! $record->is_accepted && $role === 'Super Admin';
+                })
+                ->modalHeading('Terima Pengguna Baru')
+                ->modalDescription(fn (User $record): string => "Pilih role untuk mengaktifkan akun {$record->nama}.")
+                ->modalSubmitActionLabel('Simpan & Terima')
+                ->modalSubmitAction(fn ($action) => $action->color('primary'))
+                ->modalWidth('md')
+                ->fillForm(fn (User $record): array => [
+                    'id_role' => $record->id_role,
+                ])
+                ->form([
+                    Forms\Components\Select::make('id_role')
+                        ->label('Role')
+                        ->relationship('roles', 'nama_role')
+                        ->required()
+                        ->native(false),
+                ])
+                ->action(function (array $data, User $record): void {
+                    $record->forceFill([
+                        'is_accepted' => true,
+                    ])->save();
+
+                    $userRoles = UserRoles::where("id_user", $record->id_user)
+                    ->get()
+                    ->first();
+                    $userRoles->id_role = $data["id_role"][0];
+                    $userRoles->save();
+
+                    Notification::make()
+                        ->title('Pengguna berhasil di-terima')
+                        ->body("Role {$record->name} diperbarui dan akun kini aktif.")
+                        ->success()
+                        ->send();
+                }),
                 Tables\Actions\EditAction::make()
                                 ->label('ubah'),
                 Tables\Actions\DeleteAction::make()
                                 ->label('hapus')
                                 ->modalDescription('Apakah Anda yakin ingin melanjutkan?')
                                 ->modalSubmitActionLabel('Ya, Hapus Data')
-                                ->modalCancelActionLabel('Batal'),  
+                                ->modalCancelActionLabel('Batal'),
             ])
             ->actionsColumnLabel("Aksi");
             // ->bulkActions([

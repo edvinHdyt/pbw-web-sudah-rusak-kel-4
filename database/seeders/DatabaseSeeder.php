@@ -40,7 +40,8 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'no_telpon' => '081234567890',
                 'alamat' => 'Bekasi',
-                'email_verified_at' => Date::now()
+                'email_verified_at' => Date::now(),
+                'is_accepted' => true
             ]);
 
             // Assign admin role to test user
@@ -60,7 +61,8 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'no_telpon' => '081234567890',
                 'alamat' => 'Bekasi',
-                'email_verified_at' => Date::now()
+                'email_verified_at' => Date::now(),
+                'is_accepted' => true
             ]);
 
             // Assign admin role to test user
@@ -96,7 +98,8 @@ class DatabaseSeeder extends Seeder
                     'password' => Hash::make('password'),
                     'no_telpon' => '081234567890',
                     'alamat' => 'Bekasi',
-                    'email_verified_at' => Date::now()
+                    'email_verified_at' => Date::now(),
+                    'is_accepted' => true
                 ]);
 
                 // Assign admin role to test user

@@ -7,6 +7,8 @@
 
         <title>SudahRusak - Servis Elektronik & Lacak Service</title>
 
+        <link rel="icon" type="image/x-icon" href="{{asset('favicon_io/favicon.ico')}}">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
@@ -100,7 +102,7 @@
                     </div>
 
                     <!-- Quick suggestions loaded dynamically from orders table -->
-                    @if($sampleOrders->isNotEmpty())
+                    {{-- @if($sampleOrders->isNotEmpty())
                         <div class="mt-3 text-center text-xs text-slate-500 flex flex-wrap items-center justify-center gap-1.5">
                             <span>Contoh nomor resi pesanan:</span>
                             @foreach($sampleOrders as $sample)
@@ -110,7 +112,7 @@
                                 </a>
                             @endforeach
                         </div>
-                    @endif
+                    @endif --}}
                 </form>
 
                 <!-- Feedback Notifications (No icons) -->
@@ -624,11 +626,11 @@
                                                     class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:bg-indigo-300 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer">
                                                 Bayar via Popup Midtrans
                                             </button>
-                                            <button type="button"
+                                            {{-- <button type="button"
                                                     id="btn_generate_qr"
                                                     class="bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2.5 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer">
                                                 Generate QRIS Midtrans
-                                            </button>
+                                            </button> --}}
                                             <button type="button"
                                                     id="btn_download_qr"
                                                     class="hidden bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-4 py-2.5 rounded-lg text-xs font-semibold transition cursor-pointer">
@@ -637,12 +639,12 @@
                                         </div>
 
                                         <!-- State 1: Idle -->
-                                        <div id="qr_idle_box"
+                                        {{-- <div id="qr_idle_box"
                                              class="bg-white/80 p-6 rounded-xl border border-dashed border-indigo-200 min-h-[210px] flex items-center justify-center">
                                             <p class="text-xs text-slate-500 max-w-[230px] leading-relaxed">
                                                 Klik tombol "Generate QRIS Midtrans" untuk menampilkan kode QR pembayaran (berlaku selama 2 menit).
                                             </p>
-                                        </div>
+                                        </div> --}}
 
                                         <!-- State 2: Active Scannable Midtrans QRIS -->
                                         <div id="qr_active_container" class="hidden pt-1 space-y-3">
@@ -842,10 +844,12 @@
                     <div class="w-16 h-1 bg-indigo-500 rounded-full mx-auto mt-2"></div>
                 </div>
 
+
+
                 <!-- Big Map Box (Google Maps Embed) -->
                 <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 relative min-h-[300px] sm:min-h-[360px] flex items-center justify-center">
                     <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126916.03541416972!2d106.92984955!3d-6.2447952!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e698c8c8305c45b%3A0x301576d14fed9d0!2sBekasi%2C%20Jawa%20Barat!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126916.03541416972!2d106.92984955!3d-6.2447952!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e698c8c8305c45b%3A0x301576d14fed9d0!2sDepok%2C%20Jawa%20Barat!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid"
                         width="100%"
                         height="360"
                         style="border:0;"

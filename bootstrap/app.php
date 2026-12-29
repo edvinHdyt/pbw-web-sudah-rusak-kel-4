@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsAccepted;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // bypass csrf token
         $middleware->validateCsrfTokens(except:[
             'register'
+        ]);
+
+        $middleware->alias([
+            'is_accepted' => EnsureUserIsAccepted::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

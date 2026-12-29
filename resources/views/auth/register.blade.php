@@ -5,6 +5,16 @@
             <p class="mt-1 text-sm text-indigo-700">Silahkan verifikasi email anda!</p>
         @endif
     </div>
+   @if (is_array(session('message')))
+        <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800" role="alert">
+            <h3 class="text-sm font-semibold">
+                {{ session('message.title') }}
+            </h3>
+            <p class="mt-1 text-sm">
+                {{ session('message.subtitle') }}
+            </p>
+        </div>
+    @endif
 
     <form method="POST" action="{{ route('register') }}" class="flex flex-col gap-1.5">
         @csrf
