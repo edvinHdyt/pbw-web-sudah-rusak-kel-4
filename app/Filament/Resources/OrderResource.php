@@ -74,7 +74,6 @@ class OrderResource extends Resource
     public static function form(Form $form): Form
     {
         $locked = fn () => self::isTeknisi();
-        $lockedDateOrder = fn(string $operation):bool => $operation === 'edit';
 
         return $form->schema([
             Forms\Components\TextInput::make('nama_customers')
@@ -133,6 +132,29 @@ class OrderResource extends Resource
                 ->required()
                 ->dehydrated()
                 ->live()
+                ->disableOptionWhen(function (?string $state, string $label, Forms\Get $get): bool {
+                    $idStatusConf = $get("id_conf_status");
+                    $statusConf = StatusConfirmation::where('id_conf_status', $idStatusConf)
+                    ->get()
+                    ->first();
+
+                    if($statusConf->status === EnumStatusConfirm::MENUNGGU_KONFIRMASI){
+                        if($label == EnumStatusOrder::MENUNGGU_KONFIRMASI->value
+                            || $label == EnumStatusOrder::PENGECEKAN->value){
+                                return false;
+                            }
+                    }else if($statusConf->status == EnumStatusConfirm::DILANJUTKAN){
+                        if($label == EnumStatusOrder::PROSES_SERVICE->value
+                            || $label == EnumStatusOrder::SELESAI->value){
+                                return false;
+                            }
+                    }else if($statusConf->status == EnumStatusConfirm::DIBATALKAN
+                    && $label == EnumStatusOrder::DIBATALKAN->value){
+                        return false;
+                    }
+
+                    return true;
+                })
                 ->afterStateUpdated(function (?string $state, Forms\Get $get, Forms\Set $set, $livewire): void {
                     if (blank($state)) {
                         return;
@@ -233,6 +255,7 @@ class OrderResource extends Resource
                         $set('id_status', $record?->id_status);
                     }
                 })
+                ->selectablePlaceholder(false)
                 ->disabled($locked),
             Forms\Components\Select::make('id_status_bayar')
                 ->label('Status Pembayaran')

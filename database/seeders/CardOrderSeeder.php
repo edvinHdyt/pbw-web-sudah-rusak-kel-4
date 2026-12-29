@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\EnumStatusConfirm;
+use App\Enums\EnumStatusOrder;
 use App\Enums\EnumStatusPayment;
 use App\Models\Device;
 use App\Models\Order;
@@ -20,10 +21,10 @@ class CardOrderSeeder extends Seeder
         $teknisiIds  = User::whereHas('roles', fn ($q) => $q->where('nama_role', 'Teknisi'))
             ->pluck('id_user');
         $deviceIds   = Device::pluck('id_device');
-        $statusIds   = StatusOrder::pluck('id_status_order');
+        $statusOrders   = StatusOrder::get();
         $shippingIds = ShippingType::pluck('id_tipe_pengiriman');
 
-        if ($deviceIds->isEmpty() || $statusIds->isEmpty()) {
+        if ($deviceIds->isEmpty() || $statusOrders->isEmpty()) {
             $this->command?->warn('Seed Device dan StatusOrder dulu sebelum OrderSeeder.');
             return;
         }
@@ -60,21 +61,62 @@ class CardOrderSeeder extends Seeder
             'Software corrupt, perlu install ulang',
         ];
 
-        $statusConfirm = StatusConfirmation::where('status', EnumStatusConfirm::MENUNGGU_KONFIRMASI)->get()->first();
 
         $statusPayment = StatusPayment::where("status", EnumStatusPayment::BELUM_DIBAYAR)->get()->first();
+        $statusConfirm = StatusConfirmation::get();
+        $arrStatusConf = [];
+
+        foreach ($statusConfirm as $key => $val) {
+            array_push($arrStatusConf, ([
+                'id' => $val->id_conf_status,
+                'status' => $val->status->value
+            ]));
+        }
+
+
+        // $test = array_values($arrStatusConf);
 
         foreach ($customers as $i => [$nama, $telp, $alamat]) {
             $dicek = fake()->boolean(60);
+            $statusOrder = $statusOrders->random();
+
+            $statusConf = "";
+            if($statusOrder->nama_status == EnumStatusOrder::MENUNGGU_KONFIRMASI->value || $statusOrder->nama_status == EnumStatusOrder::PENGECEKAN->value){
+                $statusConf = array_filter($arrStatusConf, function($data) {
+                    if($data["status"] == EnumStatusConfirm::MENUNGGU_KONFIRMASI->value){
+                        $id = $data['id'];
+                        return $id;
+                    }
+                });
+                $statusConf = $statusConf[array_key_first($statusConf)]['id'];
+            } else if($statusOrder->nama_status == EnumStatusOrder::SELESAI->value || $statusOrder->nama_status == EnumStatusOrder::PROSES_SERVICE->value) {
+                 $statusConf = array_filter($arrStatusConf, function($data) {
+                    if($data["status"] == EnumStatusConfirm::DILANJUTKAN->value){
+                        $id = $data['id'];
+                        return $id;
+                    }
+                });
+                $statusConf = $statusConf[array_key_first($statusConf)]['id'];
+            } else if($statusOrder->nama_status == EnumStatusOrder::DIBATALKAN->value){
+                $statusConf = array_filter($arrStatusConf, function($data) {
+                    if($data["status"] == EnumStatusConfirm::DIBATALKAN->value){
+                        $id = $data['id'];
+                        return $id;
+                    }
+                });
+
+                $statusConf = $statusConf[array_key_first($statusConf)]['id'];
+            }
+
 
             Order::create([
                 'id_teknisi'         => $teknisiIds->isNotEmpty() && fake()->boolean(80)
                     ? $teknisiIds->random() : null,
                 'id_device'          => $deviceIds->random(),
-                'id_status'          => $statusIds->random(),
+                'id_status'          => $statusOrder->id_status_order,
                 'id_tipe_pengiriman' => $shippingIds->isNotEmpty() ? $shippingIds->random() : null,
                 'id_status_bayar'    => $statusPayment->id_status_bayar,
-                'id_conf_status'      => $statusConfirm->id_conf_status,
+                'id_conf_status'      => $statusConf,
                 'harga_akhir'        => $dicek ? fake()->randomElement([75000, 150000, 250000, 450000, 850000]) : null,
                 'keluhan'            => fake()->randomElement($keluhan),
                 'masalah_ditemukan'  => $dicek ? fake()->randomElement($masalah) : null,
