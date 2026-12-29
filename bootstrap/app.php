@@ -13,9 +13,18 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // bypass csrf token
-        $middleware->validateCsrfTokens(except:[
-            'register'
+        // // bypass csrf token
+        // $middleware->validateCsrfTokens(except:[
+        //     'register'
+        // ]);
+
+        $middleware->trustProxies(at: '*');
+
+        $middleware->validateCsrfTokens(except: [
+            '/lacak-service/*',
+            '/lacak-service/*/midtrans-qris',
+            '/lacak-service/*/midtrans-snap',
+            '/lacak-service/*/midtrans-qris*',
         ]);
 
         $middleware->alias([
