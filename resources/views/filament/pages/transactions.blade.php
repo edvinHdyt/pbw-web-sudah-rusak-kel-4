@@ -8,7 +8,7 @@
                 <!-- Start Date -->
                 <div>
                     <label for="start_date" class="block text-xs font-medium text-slate-600 mb-1">
-                        Start Date
+                        Tanggal Awal
                     </label>
                     <input id="start_date"
                            wire:model.live="startDate"
@@ -20,7 +20,7 @@
                 <!-- End Date -->
                 <div>
                     <label for="end_date" class="block text-xs font-medium text-slate-600 mb-1">
-                        End Date
+                        Tanggal Akhir
                     </label>
                     <input id="end_date"
                            wire:model.live="endDate"

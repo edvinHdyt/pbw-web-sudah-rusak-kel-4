@@ -1,0 +1,191 @@
+<?php
+
+return [
+
+    // Kewajiban & keberadaan input
+    'required' => 'Kolom :attribute tidak boleh kosong.',
+    'filled' => 'Kolom :attribute harus memiliki isi.',
+    'present' => 'Kolom :attribute harus disertakan dalam data.',
+    'present_if' => 'Kolom :attribute harus disertakan saat :other bernilai :value.',
+    'present_unless' => 'Kolom :attribute harus disertakan, kecuali jika :other bernilai :value.',
+    'present_with' => 'Kolom :attribute harus disertakan ketika :values tersedia.',
+    'present_with_all' => 'Kolom :attribute harus disertakan ketika seluruh :values tersedia.',
+    'required_if' => 'Kolom :attribute perlu diisi saat :other bernilai :value.',
+    'required_if_accepted' => 'Kolom :attribute perlu diisi saat :other disetujui.',
+    'required_if_declined' => 'Kolom :attribute perlu diisi saat :other ditolak.',
+    'required_unless' => 'Kolom :attribute perlu diisi, kecuali :other termasuk dalam :values.',
+    'required_with' => 'Kolom :attribute perlu diisi apabila :values ikut diisi.',
+    'required_with_all' => 'Kolom :attribute perlu diisi apabila seluruh :values ikut diisi.',
+    'required_without' => 'Kolom :attribute perlu diisi apabila :values dikosongkan.',
+    'required_without_all' => 'Kolom :attribute perlu diisi apabila tidak ada satu pun dari :values yang diisi.',
+    'required_array_keys' => 'Kolom :attribute wajib memuat kunci: :values.',
+
+    // Larangan & ketiadaan nilai
+    'prohibited' => 'Kolom :attribute tidak diperkenankan untuk diisi.',
+    'prohibited_if' => 'Kolom :attribute tidak diperkenankan saat :other bernilai :value.',
+    'prohibited_if_accepted' => 'Kolom :attribute tidak diperkenankan saat :other disetujui.',
+    'prohibited_if_declined' => 'Kolom :attribute tidak diperkenankan saat :other ditolak.',
+    'prohibited_unless' => 'Kolom :attribute tidak diperkenankan, kecuali :other termasuk dalam :values.',
+    'prohibits' => 'Pengisian :attribute melarang keberadaan data :other.',
+    'missing' => 'Kolom :attribute tidak boleh ada.',
+    'missing_if' => 'Kolom :attribute tidak boleh ada saat :other bernilai :value.',
+    'missing_unless' => 'Kolom :attribute tidak boleh ada, kecuali saat :other bernilai :value.',
+    'missing_with' => 'Kolom :attribute tidak boleh ada ketika :values disertakan.',
+    'missing_with_all' => 'Kolom :attribute tidak boleh ada ketika seluruh :values disertakan.',
+
+    // Persetujuan & perbandingan data
+    'accepted' => 'Persetujuan pada :attribute wajib dipilih.',
+    'accepted_if' => 'Persetujuan pada :attribute wajib dipilih saat :other bernilai :value.',
+    'declined' => 'Pilihan :attribute harus ditolak.',
+    'declined_if' => 'Pilihan :attribute harus ditolak saat :other bernilai :value.',
+    'confirmed' => 'Konfirmasi untuk :attribute tidak sesuai.',
+    'same' => 'Isi :attribute dan :other harus sama.',
+    'different' => 'Isi :attribute dan :other tidak boleh sama.',
+    'distinct' => 'Terdapat nilai ganda pada :attribute.',
+    'unique' => 'Nilai :attribute sudah digunakan sebelumnya.',
+    'exists' => 'Pilihan :attribute tidak ditemukan.',
+    'enum' => 'Pilihan :attribute tidak dikenali.',
+    'in' => 'Pilihan :attribute di luar daftar yang valid.',
+    'not_in' => 'Pilihan :attribute tidak diizinkan.',
+    'any_of' => 'Nilai :attribute tidak sesuai ketentuan.',
+    'can' => 'Nilai pada :attribute tidak memiliki izin akses.',
+
+    // Tipe data & format teks
+    'string' => 'Kolom :attribute harus berupa teks.',
+    'numeric' => 'Kolom :attribute harus berupa angka.',
+    'integer' => 'Kolom :attribute harus berupa bilangan bulat.',
+    'decimal' => 'Kolom :attribute harus memiliki :decimal angka desimal.',
+    'multiple_of' => 'Nilai :attribute harus kelipatan dari :value.',
+    'boolean' => 'Kolom :attribute hanya menerima nilai benar atau salah.',
+    'alpha' => 'Kolom :attribute hanya boleh berisi huruf.',
+    'alpha_num' => 'Kolom :attribute hanya boleh berisi huruf dan angka.',
+    'alpha_dash' => 'Kolom :attribute hanya boleh berisi huruf, angka, tanda hubung, serta garis bawah.',
+    'ascii' => 'Kolom :attribute hanya mendukung karakter alfanumerik dan simbol ASCII tunggal.',
+    'lowercase' => 'Teks pada :attribute seluruhnya harus huruf kecil.',
+    'uppercase' => 'Teks pada :attribute seluruhnya harus huruf kapital.',
+    'starts_with' => 'Kolom :attribute harus diawali salah satu dari: :values.',
+    'ends_with' => 'Kolom :attribute harus diakhiri salah satu dari: :values.',
+    'doesnt_start_with' => 'Kolom :attribute tidak boleh diawali: :values.',
+    'doesnt_end_with' => 'Kolom :attribute tidak boleh diakhiri: :values.',
+    'doesnt_contain' => 'Kolom :attribute tidak boleh memuat nilai berikut: :values.',
+    'regex' => 'Format :attribute tidak sesuai pola.',
+    'not_regex' => 'Format :attribute tidak diperbolehkan.',
+    'email' => 'Kolom :attribute harus berupa alamat email yang sah.',
+    'url' => 'Kolom :attribute harus berupa tautan URL yang sah.',
+    'active_url' => 'Tautan pada :attribute bukan alamat aktif yang sah.',
+    'ip' => 'Kolom :attribute harus berupa alamat IP yang sah.',
+    'ipv4' => 'Kolom :attribute harus berupa alamat IPv4 yang sah.',
+    'ipv6' => 'Kolom :attribute harus berupa alamat IPv6 yang sah.',
+    'mac_address' => 'Kolom :attribute harus berupa alamat MAC yang sah.',
+    'hex_color' => 'Kolom :attribute harus berupa kode warna heksadesimal yang sah.',
+    'base64' => 'Kolom :attribute harus berupa teks Base64 yang sah.',
+    'encoding' => 'Kolom :attribute harus memakai pengodean :encoding.',
+    'json' => 'Kolom :attribute harus berupa format JSON yang sah.',
+    'ulid' => 'Kolom :attribute harus berupa ULID yang sah.',
+    'uuid' => 'Kolom :attribute harus berupa UUID yang sah.',
+    'timezone' => 'Kolom :attribute harus berupa zona waktu yang sah.',
+
+    // Kata sandi
+    'current_password' => 'Kata sandi yang dimasukkan keliru.',
+    'password' => [
+        'letters' => 'Kata sandi pada :attribute harus memuat minimal satu huruf.',
+        'mixed' => 'Kata sandi pada :attribute harus memadukan huruf besar dan huruf kecil.',
+        'numbers' => 'Kata sandi pada :attribute harus memuat minimal satu angka.',
+        'symbols' => 'Kata sandi pada :attribute harus memuat minimal satu simbol.',
+        'uncompromised' => 'Nilai :attribute terdeteksi pernah bocor di data publik. Gunakan :attribute lain.',
+    ],
+
+    // Array & struktur daftar
+    'array' => 'Kolom :attribute harus berbentuk array.',
+    'list' => 'Kolom :attribute harus berbentuk daftar berurutan.',
+    'array_keys' => 'Kolom :attribute hanya boleh memuat kunci berikut: :values.',
+    'contains' => 'Kolom :attribute belum memuat elemen yang diperlukan.',
+    'in_array' => 'Nilai :attribute harus terdapat di dalam :other.',
+    'in_array_keys' => 'Kolom :attribute minimal harus memiliki salah satu kunci: :values.',
+
+    // Tanggal & waktu
+    'date' => 'Kolom :attribute bukan tanggal yang sah.',
+    'date_equals' => 'Tanggal pada :attribute harus tepat pada :date.',
+    'date_format' => 'Format tanggal :attribute tidak cocok dengan pola :format.',
+    'after' => 'Tanggal pada :attribute harus sesudah :date.',
+    'after_or_equal' => 'Tanggal pada :attribute minimal sama dengan atau sesudah :date.',
+    'before' => 'Tanggal pada :attribute harus sebelum :date.',
+    'before_or_equal' => 'Tanggal pada :attribute maksimal sama dengan atau sebelum :date.',
+
+    // Panjang, jumlah digit & batas nilai
+    'digits' => 'Kolom :attribute harus terdiri dari :digits digit.',
+    'digits_between' => 'Jumlah digit :attribute harus berkisar antara :min hingga :max.',
+    'min_digits' => 'Kolom :attribute minimal terdiri dari :min digit.',
+    'max_digits' => 'Kolom :attribute maksimal terdiri dari :max digit.',
+    'between' => [
+        'array' => 'Jumlah elemen :attribute harus berkisar dari :min sampai :max.',
+        'file' => 'Ukuran berkas :attribute harus berkisar dari :min sampai :max kilobita.',
+        'numeric' => 'Nilai :attribute harus berkisar dari :min sampai :max.',
+        'string' => 'Panjang teks :attribute harus berkisar dari :min sampai :max karakter.',
+    ],
+    'min' => [
+        'array' => 'Elemen :attribute minimal berjumlah :min item.',
+        'file' => 'Ukuran berkas :attribute minimal :min kilobita.',
+        'numeric' => 'Nilai :attribute minimal :min.',
+        'string' => 'Panjang teks :attribute minimal :min karakter.',
+    ],
+    'max' => [
+        'array' => 'Elemen :attribute maksimal berjumlah :max item.',
+        'file' => 'Ukuran berkas :attribute tidak boleh melewati :max kilobita.',
+        'numeric' => 'Nilai :attribute tidak boleh melewati :max.',
+        'string' => 'Panjang teks :attribute tidak boleh melewati :max karakter.',
+    ],
+    'size' => [
+        'array' => 'Elemen :attribute harus berjumlah tepat :size item.',
+        'file' => 'Ukuran berkas :attribute harus tepat :size kilobita.',
+        'numeric' => 'Nilai :attribute harus tepat :size.',
+        'string' => 'Panjang teks :attribute harus tepat :size karakter.',
+    ],
+    'gt' => [
+        'array' => 'Elemen :attribute harus melebihi :value item.',
+        'file' => 'Ukuran berkas :attribute harus melebihi :value kilobita.',
+        'numeric' => 'Nilai :attribute harus melebihi :value.',
+        'string' => 'Panjang teks :attribute harus melebihi :value karakter.',
+    ],
+    'gte' => [
+        'array' => 'Elemen :attribute minimal berjumlah :value item.',
+        'file' => 'Ukuran berkas :attribute minimal :value kilobita.',
+        'numeric' => 'Nilai :attribute minimal :value.',
+        'string' => 'Panjang teks :attribute minimal :value karakter.',
+    ],
+    'lt' => [
+        'array' => 'Elemen :attribute harus kurang dari :value item.',
+        'file' => 'Ukuran berkas :attribute harus kurang dari :value kilobita.',
+        'numeric' => 'Nilai :attribute harus kurang dari :value.',
+        'string' => 'Panjang teks :attribute harus kurang dari :value karakter.',
+    ],
+    'lte' => [
+        'array' => 'Elemen :attribute tidak boleh melebihi :value item.',
+        'file' => 'Ukuran berkas :attribute tidak boleh melebihi :value kilobita.',
+        'numeric' => 'Nilai :attribute tidak boleh melebihi :value.',
+        'string' => 'Panjang teks :attribute tidak boleh melebihi :value karakter.',
+    ],
+
+    // Unggahan berkas & gambar
+    'file' => 'Kolom :attribute harus berupa unggahan berkas.',
+    'image' => 'Berkas :attribute harus berupa gambar.',
+    'dimensions' => 'Resolusi gambar :attribute tidak sesuai ketentuan.',
+    'extensions' => 'Ekstensi berkas :attribute harus salah satu dari: :values.',
+    'mimes' => 'Format berkas :attribute yang diterima: :values.',
+    'mimetypes' => 'Jenis MIME berkas :attribute yang diterima: :values.',
+    'uploaded' => 'Proses unggah :attribute mengalami kegagalan.',
+
+    // Pesan khusus per field & aturan (opsional)
+    'custom' => [],
+
+    // Nama label yang lebih ramah pengguna di pesan error
+    'attributes' => [
+        'email' => 'Email',
+        'password' => 'Kata Sandi',
+        'id_role' => 'Role',
+        'id_status' => 'Status',
+        'id_conf_status' => 'Status Konfirmasi',
+        'harga_akhir' => 'Harga Akhir',
+    ],
+
+];

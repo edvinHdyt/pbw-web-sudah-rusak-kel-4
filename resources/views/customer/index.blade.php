@@ -47,7 +47,7 @@
                     </a>
                     <a href="{{ route('login') }}"
                        class="bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white px-5 py-1.5 rounded-full font-semibold shadow-sm hover:shadow transition">
-                        Login
+                        Masuk
                     </a>
                 </nav>
             </div>
@@ -75,7 +75,7 @@
                 <!-- Section Heading -->
                 <div class="text-center mb-6">
                     <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                        Lacak Service
+                        Lacak Servis
                     </h2>
                     <div class="w-16 h-1 bg-indigo-500 rounded-full mx-auto mt-2"></div>
                 </div>
