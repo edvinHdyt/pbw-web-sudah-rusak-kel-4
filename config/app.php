@@ -95,8 +95,6 @@ return [
     |
     */
 
-    'deploy_token' => env('DEPLOY_TOKEN'),
-
     'cipher' => 'AES-256-CBC',
 
     'key' => env('APP_KEY'),
