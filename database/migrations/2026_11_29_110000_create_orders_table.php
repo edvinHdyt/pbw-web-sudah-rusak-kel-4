@@ -24,6 +24,7 @@ return new class extends Migration
             $table->foreignUuid('id_status_bayar')->nullable()
                 ->constrained('status_payments', 'id_status_bayar')->nullOnDelete();
 
+            $table->string("id_bayar_midtrans", 50)->nullable();
             $table->integer('harga_akhir')->nullable();
             $table->text('keluhan');
             $table->text('masalah_ditemukan')->nullable();

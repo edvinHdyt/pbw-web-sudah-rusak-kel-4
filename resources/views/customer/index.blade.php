@@ -918,6 +918,7 @@
             </div>
         </footer>
 
+
         <!-- ================= DYNAMIC JAVASCRIPT LOGIC (TABS, BIAYA & QR) ================= -->
         <script>
             function switchOrderTab(stepNum) {
@@ -970,6 +971,8 @@
 
                 @if($order)
                     const orderResi = @json($order->no_resi);
+                    const midtransOrderId = @json($order->id_bayar_midtrans);
+                    const paymentStatus = @json($paymentStatus);
                     const qrisCreateUrl = @json(route('customer.midtrans.qris', $order->id_order));
                     const snapCreateUrl = @json(route('customer.midtrans.snap', $order->id_order));
                     const qrisStatusBaseUrl = @json(url('/lacak-service/' . $order->id_order . '/midtrans-status'));
@@ -989,6 +992,10 @@
                         if (qrAmountLabel) qrAmountLabel.textContent = 'Rp ' + currentNominal.toLocaleString('id-ID');
                         if (invoiceTotalLabel) invoiceTotalLabel.textContent = 'Rp ' + currentNominal.toLocaleString('id-ID');
                         if (invoiceServiceLabel) invoiceServiceLabel.textContent = currentLayanan;
+                    }
+
+                    if(paymentStatus == "Lunas"){
+                        handleQrPaid(midtransOrderId)
                     }
 
                     function stopQrTimers() {
@@ -1268,7 +1275,21 @@
 
                                 if (typeof window.snap !== 'undefined' && typeof window.snap.pay === 'function') {
                                     window.snap.pay(data.snap_token, {
-                                        onSuccess: function () {
+                                        onSuccess: async function () {
+
+                                            if (data.midtrans_order_id) {
+                                                const statusUrl = qrisStatusBaseUrl + '/' + encodeURIComponent(data.midtrans_order_id);
+                                                try {
+                                                    const stRes = await fetch(statusUrl, {
+                                                        headers: { 'Accept': 'application/json' },
+                                                    });
+                                                    if (!stRes.ok) return;
+                                                    const stData = await stRes.json();
+                                                } catch (e) {
+                                                    // Ignore transient polling hiccup
+                                                }
+                                            }
+
                                             handleQrPaid(data.midtrans_order_id);
                                         },
                                         onPending: function () {

@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Enums\EnumStatusConfirm;
 use App\Enums\EnumStatusOrder;
 use App\Enums\EnumsStatusTeknisi;
+use App\Enums\EnumStatusPayment;
 use App\Models\Order;
 use App\Models\Price;
 use App\Models\ShippingType;
 use App\Models\StatusConfirmation;
 use App\Models\StatusOrder;
+use App\Models\StatusPayment;
 use App\Models\StatusTeknisi;
 use App\Models\Teknisi;
 use Illuminate\Http\Request;
@@ -53,6 +55,7 @@ class CustomerController extends Controller
         $matchedPrice = null;
         $estimasiBiaya = 0;
         $repairBiayaNormal = 0;
+        $paymentStatus = EnumStatusPayment::BELUM_DIBAYAR->value;
 
         if (filled($resi)) {
             $cleanResi = strtoupper(trim(ltrim((string) $resi, '#')));
@@ -64,6 +67,7 @@ class CustomerController extends Controller
                 'statusConfirmation',
                 'ShippingType',
                 'teknisi',
+                'statusPayment'
             ])
                 ->whereRaw('UPPER(no_resi) = ?', [$cleanResi])
                 ->first();
@@ -101,6 +105,12 @@ class CustomerController extends Controller
                 $repairBiayaNormal = (! $isCancelled && ! is_null($order->harga_akhir) && (int) $order->harga_akhir > 0)
                     ? (int) $order->harga_akhir
                     : (int) ($normalMatchedPrice?->nominal_harga ?? 0);
+
+
+                $rawStatusPayment = $order->statusPayment?->status;
+                $paymentStatus = $rawStatusPayment instanceof \BackedEnum
+                    ? $rawStatusPayment->value
+                    : (string) ($rawStatusPayment ?? '-');
             }
         }
 
@@ -118,6 +128,7 @@ class CustomerController extends Controller
             'matchedPrice',
             'estimasiBiaya',
             'repairBiayaNormal',
+            'paymentStatus'
         ));
     }
 
@@ -247,7 +258,8 @@ class CustomerController extends Controller
 
         $resiPart = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($order->no_resi ?: substr((string) $order->id_order, 0, 8))));
         $midtransOrderId = 'SR-' . $resiPart . '-' . now()->format('His') . random_int(10, 99);
-
+        $order->id_bayar_midtrans = $midtransOrderId;
+        $order->save();
         $serverKey = trim((string) config('services.midtrans.server_key'));
 
         if ($serverKey !== '') {
@@ -383,6 +395,9 @@ class CustomerController extends Controller
         $resiPart = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($order->no_resi ?: substr((string) $order->id_order, 0, 8))));
         $midtransOrderId = 'SR-' . $resiPart . '-' . now()->format('His') . random_int(10, 99);
 
+        $order->id_bayar_midtrans = $midtransOrderId;
+        $order->save();
+
         $serverKey = trim((string) config('services.midtrans.server_key'));
         if ($serverKey === '') {
             return response()->json([
@@ -479,6 +494,20 @@ class CustomerController extends Controller
                 ->get("{$baseUrl}/v2/{$midtransOrderId}/status");
 
             $data = $res->json() ?? [];
+
+            $transactionStatus = $data["transaction_status"] ?? null;
+            $fraudStatus = $payload['fraud_status'] ?? null;
+            $isPaid = $transactionStatus === 'settlement'
+            || ($transactionStatus === 'capture' && $fraudStatus === 'accept');
+
+            if($isPaid){
+                $statusBayar = StatusPayment::where('status', EnumStatusPayment::LUNAS)->get()->first();
+
+                if($statusBayar){
+                    $order->id_status_bayar = $statusBayar->id_status_bayar;
+                    $order->save();
+                }
+            }
 
             return response()->json([
                 'success' => true,
