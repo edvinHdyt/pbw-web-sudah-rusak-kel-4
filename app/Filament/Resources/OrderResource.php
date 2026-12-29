@@ -255,6 +255,10 @@ class OrderResource extends Resource
                         $set('id_status', $record?->id_status);
                     }
                 })
+                 ->default(fn (): ?string => StatusConfirmation::query()
+                    ->where('status', EnumStatusConfirm::MENUNGGU_KONFIRMASI->value)
+                    ->value('id_conf_status')
+                )
                 ->selectablePlaceholder(false)
                 ->disabled($locked),
             Forms\Components\Select::make('id_status_bayar')

@@ -18,7 +18,8 @@ class DeviceResource extends Resource
     protected static ?int $navigationSort = 4;
     protected static ?string $navigationGroup  = 'Menu Master';
     protected static ?string $navigationIcon = 'heroicon-o-computer-desktop';
-    protected static ?string $navigationLabel = 'Device Master';
+    protected static ?string $navigationLabel = 'Perangkat Master';
+    protected static ?string $pluralModelLabel = 'Daftar Perangkat';
 
     public static function form(Form $form): Form
     {
@@ -46,7 +47,7 @@ class DeviceResource extends Resource
                 Tables\Columns\TextColumn::make('model')
                     ->searchable()
                     ->sortable()
-                    ->label('Device (Model)'),
+                    ->label('Perangkat (Model)'),
                 Tables\Columns\TextColumn::make('merk.merk')
                     ->searchable()
                     ->sortable()
