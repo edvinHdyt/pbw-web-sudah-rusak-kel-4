@@ -48,6 +48,7 @@ class StaffRecentOrders extends BaseWidget
                 Tables\Columns\TextColumn::make('status.nama_status')
                     ->label('Status')
                     ->badge()
+                    ->searchable()
                     ->color(fn (?string $state) => match (strtolower($state ?? '')) {
                         'menunggu konfirmasi' => 'warning',
                         'pengecekan'          => 'info',
