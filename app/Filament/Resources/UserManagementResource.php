@@ -58,6 +58,7 @@ class UserManagementResource extends Resource
                     ->label('Role')
                     ->required(),
                 TextInput::make('password')
+                    ->label("Kata Sandi")
                     ->password()
                     ->confirmed()
                     ->revealable()
