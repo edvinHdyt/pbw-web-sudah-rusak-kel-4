@@ -36,7 +36,7 @@ class DeviceResource extends Resource
                 Forms\Components\TextInput::make('model')
                     ->required()
                     ->maxLength(20)
-                    ->label('Device (Model)'),
+                    ->label('Perangkat (Model)'),
             ]);
     }
 
