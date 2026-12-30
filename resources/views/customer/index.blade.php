@@ -14,45 +14,52 @@
         <!-- Scripts & Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         <script src="{{ asset('js/qrcode.min.js') }}"></script>
+        <!-- Leaflet Interactive Map (In-DOM, avoids cross-origin iframe clipping in responsive mode) -->
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
         @if(config('services.midtrans.client_key'))
             <script src="{{ config('services.midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
                     data-client-key="{{ config('services.midtrans.client_key') }}"></script>
         @endif
     </head>
-    <body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+    <body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col w-full overflow-x-clip">
 
         <!-- ================= NAVBAR ================= -->
-        <header class="w-full bg-white/95 backdrop-blur border-b border-indigo-100 py-3.5 px-6 sm:px-12 sticky top-0 z-50 shadow-sm transition-all">
-            <div class="max-w-6xl mx-auto flex items-center justify-between">
+        <header class="w-full bg-white/95 backdrop-blur border-b border-indigo-100 py-3 sm:py-3.5 px-4 sm:px-6 lg:px-12 sticky top-0 z-50 shadow-sm transition-all">
+            <div class="max-w-6xl mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-2">
                 <!-- Brand -->
-                <a href="{{ route('customer.index') }}" class="text-xl sm:text-2xl font-extrabold tracking-tight text-indigo-600 hover:text-indigo-700 transition">
+                <a href="{{ route('customer.index') }}" class="text-lg sm:text-2xl font-extrabold tracking-tight text-indigo-600 hover:text-indigo-700 transition shrink-0">
                     SudahRusak
                 </a>
 
-                <!-- Nav Menu -->
-                <nav class="flex items-center space-x-1 sm:space-x-3 text-sm font-medium">
+                <!-- Login Action (Top-right on mobile, far-right on sm+) -->
+                <div class="flex items-center sm:order-3 shrink-0">
+                    <a href="{{ route('login') }}"
+                       class="bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-semibold shadow-sm hover:shadow transition whitespace-nowrap">
+                        Login
+                    </a>
+                </div>
+
+                <!-- Nav Menu (Second row on mobile, inline before Login on sm+) -->
+                <nav class="w-full sm:w-auto order-3 sm:order-2 sm:ml-auto sm:mr-2 flex flex-wrap items-center justify-around sm:justify-end gap-1 lg:gap-2 pt-2 sm:pt-0 border-t border-indigo-100/80 sm:border-t-0 text-xs sm:text-sm font-medium">
                     <a href="#beranda"
-                       class="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 px-3.5 py-1.5 rounded-full transition">
+                       class="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 px-2.5 lg:px-3.5 py-1 sm:py-1.5 rounded-full transition whitespace-nowrap">
                         Beranda
                     </a>
                     <a href="#tentang-kami"
-                       class="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 px-3.5 py-1.5 rounded-full transition">
+                       class="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 px-2.5 lg:px-3.5 py-1 sm:py-1.5 rounded-full transition whitespace-nowrap">
                         Tentang Kami
                     </a>
                     <a href="#kontak-kami"
-                       class="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 px-3.5 py-1.5 rounded-full transition">
+                       class="text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 px-2.5 lg:px-3.5 py-1 sm:py-1.5 rounded-full transition whitespace-nowrap">
                         Kontak Kami
-                    </a>
-                    <a href="{{ route('login') }}"
-                       class="bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white px-5 py-1.5 rounded-full font-semibold shadow-sm hover:shadow transition">
-                        Login
                     </a>
                 </nav>
             </div>
         </header>
 
         <!-- ================= HERO SECTION ================= -->
-        <section id="beranda" class="w-full bg-gradient-to-b from-indigo-50/80 via-indigo-50/30 to-slate-50 py-16 sm:py-20 px-6 text-center border-b border-indigo-100/60">
+        <section id="beranda" class="w-full bg-gradient-to-b from-indigo-50/80 via-indigo-50/30 to-slate-50 py-12 sm:py-20 px-4 sm:px-6 text-center border-b border-indigo-100/60">
             <div class="max-w-4xl mx-auto">
                 <span class="inline-block bg-indigo-100 text-indigo-700 text-xs font-semibold px-3.5 py-1 rounded-full uppercase tracking-wider mb-4 border border-indigo-200/60">
                     Layanan Servis Terpercaya
@@ -86,7 +93,7 @@
                                value="{{ old('resi', $resi) }}"
                                placeholder="Masukkan Nomor Resi Pesanan..."
                                required
-                               class="flex-1 bg-transparent text-slate-900 placeholder-slate-400 px-4 py-2.5 border-none focus:outline-none focus:ring-0 text-sm sm:text-base" />
+                               class="w-full min-w-0 flex-1 bg-transparent text-slate-900 placeholder-slate-400 px-4 py-2.5 border-none focus:outline-none focus:ring-0 text-sm sm:text-base" />
                         @if(filled($resi))
                             <a href="{{ route('customer.index') }}#lacak-service"
                                class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-medium flex items-center justify-center transition">
@@ -154,13 +161,13 @@
                         $isDiambilSelected = in_array(strtolower($currentShippingName), ['diambil', 'ambil sendiri'], true);
                     @endphp
 
-                    <div class="bg-gradient-to-br from-indigo-50/90 via-white to-slate-50 rounded-2xl p-6 sm:p-10 shadow-lg border border-indigo-100">
+                    <div class="bg-gradient-to-br from-indigo-50/90 via-white to-slate-50 rounded-2xl p-4 sm:p-8 lg:p-10 shadow-lg border border-indigo-100">
 
                         <!-- Heading Nomor Pesanan & Status Badge -->
                         <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
                                 <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                                    PESANAN <span class="text-indigo-600 font-extrabold">#{{ $order->no_resi }}</span>
+                                    PESANAN <span class="text-indigo-600 font-extrabold break-all sm:break-normal">#{{ $order->no_resi }}</span>
                                 </h3>
                                 <p class="text-xs text-slate-500 mt-1">
                                     Tanggal Order: {{ $order->tanggal_order ? $order->tanggal_order->format('d M Y') : '-' }}
@@ -172,11 +179,7 @@
                         </div>
 
                         <!-- Stepper Progress Bar (Numbered nodes 1-4, clickable, zero SVG icons) -->
-                        <div class="relative mb-8 px-4 sm:px-10">
-                            <!-- Background line -->
-                            <div class="absolute top-4 left-10 right-10 h-2 bg-slate-200 rounded-full z-0"></div>
-
-                            <!-- Colored active line based on current step -->
+                        <div class="relative mb-8 px-3 sm:px-10">
                             @php
                                 $lineWidthPercent = match($tahap) {
                                     1 => '0%',
@@ -187,8 +190,11 @@
                                 };
                                 $lineBarClass = $isCancelled ? 'bg-rose-500' : 'bg-indigo-500';
                             @endphp
-                            <div class="absolute top-4 left-10 h-2 {{ $lineBarClass }} rounded-full z-0 transition-all duration-500 shadow-sm"
-                                 style="width: {{ $lineWidthPercent }};"></div>
+                            <!-- Background & active track -->
+                            <div class="absolute top-4 left-7 right-7 sm:left-14 sm:right-14 h-2 bg-slate-200 rounded-full overflow-hidden z-0">
+                                <div class="h-full {{ $lineBarClass }} rounded-full transition-all duration-500"
+                                     style="width: {{ $lineWidthPercent }};"></div>
+                            </div>
 
                             <!-- 4 Clickable Step Indicator Nodes -->
                             <div class="relative z-10 flex justify-between items-center">
@@ -218,27 +224,27 @@
                                 4 => '4. Perbaikan Selesai',
                             ];
                         @endphp
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center mb-0">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center mb-2 sm:mb-0">
                             @foreach($tabLabels as $stepNum => $label)
                                 <button type="button"
                                         data-tab-btn="{{ $stepNum }}"
                                         onclick="switchOrderTab({{ $stepNum }})"
-                                        class="py-3.5 px-3 flex items-center justify-center rounded-t-xl text-xs sm:text-sm transition-all cursor-pointer {{ $tahap == $stepNum ? 'bg-white shadow-sm text-indigo-900 font-bold border-t-2 border-indigo-500' : 'bg-indigo-100/40 hover:bg-white/70 text-slate-600 hover:text-indigo-700 font-medium' }}">
+                                        class="py-3 sm:py-3.5 px-2 sm:px-3 flex items-center justify-center rounded-xl sm:rounded-b-none sm:rounded-t-xl text-[11px] sm:text-sm transition-all cursor-pointer {{ $tahap == $stepNum ? 'bg-white shadow-sm text-indigo-900 font-bold border-t-2 border-indigo-500' : 'bg-indigo-100/40 hover:bg-white/70 text-slate-600 hover:text-indigo-700 font-medium' }}">
                                     <span class="leading-tight">{{ $label }}</span>
                                 </button>
                             @endforeach
                         </div>
 
                         <!-- ================= WHITE DETAIL CONTENT CARD (4 INTERACTIVE PANELS) ================= -->
-                        <div class="bg-white rounded-b-xl rounded-tr-xl p-6 sm:p-8 shadow-sm border border-indigo-50">
+                        <div class="bg-white rounded-xl sm:rounded-tl-none p-4 sm:p-8 shadow-sm border border-indigo-50">
 
                             <!-- ============== PANEL 1: PESANAN DIBUAT ============== -->
                             <div data-tab-panel="1" class="{{ $tahap == 1 ? '' : 'hidden' }}">
-                                <div class="mb-6 flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                                     <h4 class="text-sm sm:text-base font-bold text-slate-900 border-b-2 border-indigo-500 inline-block pb-1">
                                         Detail Pesanan Dibuat
                                     </h4>
-                                    <span class="text-xs font-medium text-slate-500">Tahap 1 dari 4</span>
+                                    <span class="text-xs font-medium text-slate-500 shrink-0">Tahap 1 dari 4</span>
                                 </div>
 
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10">
@@ -292,11 +298,11 @@
 
                             <!-- ============== PANEL 2: PENGECEKAN PERANGKAT ============== -->
                             <div data-tab-panel="2" class="{{ $tahap == 2 ? '' : 'hidden' }}">
-                                <div class="mb-6 flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                                     <h4 class="text-sm sm:text-base font-bold text-slate-900 border-b-2 border-indigo-500 inline-block pb-1">
                                         Hasil Pengecekan & Konfirmasi Pelanggan
                                     </h4>
-                                    <span class="text-xs font-medium text-slate-500">Tahap 2 dari 4</span>
+                                    <span class="text-xs font-medium text-slate-500 shrink-0">Tahap 2 dari 4</span>
                                 </div>
 
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10">
@@ -375,7 +381,7 @@
                                                 <label class="text-xs font-semibold text-slate-700 sm:w-36 shrink-0">
                                                     Pengantaran
                                                 </label>
-                                                <div class="w-full flex items-center space-x-6">
+                                                <div class="w-full flex flex-wrap items-center gap-x-6 gap-y-2">
                                                     <label class="inline-flex items-center text-xs font-normal text-slate-800 cursor-pointer">
                                                         <input type="radio"
                                                                name="pengantaran"
@@ -449,11 +455,11 @@
 
                             <!-- ============== PANEL 3: PERBAIKAN PERANGKAT ============== -->
                             <div data-tab-panel="3" class="{{ $tahap == 3 ? '' : 'hidden' }}">
-                                <div class="mb-6 flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                                     <h4 class="text-sm sm:text-base font-bold text-slate-900 border-b-2 border-indigo-500 inline-block pb-1">
                                         Status Pengerjaan Perbaikan
                                     </h4>
-                                    <span class="text-xs font-medium text-slate-500">Tahap 3 dari 4</span>
+                                    <span class="text-xs font-medium text-slate-500 shrink-0">Tahap 3 dari 4</span>
                                 </div>
 
                                 @php
@@ -518,11 +524,11 @@
 
                             <!-- ============== PANEL 4: PERBAIKAN SELESAI & PEMBAYARAN QR ============== -->
                             <div data-tab-panel="4" class="{{ $tahap == 4 ? '' : 'hidden' }}">
-                                <div class="mb-6 flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                                     <h4 class="text-sm sm:text-base font-bold text-slate-900 border-b-2 border-indigo-500 inline-block pb-1">
                                         Penyelesaian Servis & Pembayaran QR
                                     </h4>
-                                    <span class="text-xs font-medium text-slate-500">Tahap 4 dari 4</span>
+                                    <span class="text-xs font-medium text-slate-500 shrink-0">Tahap 4 dari 4</span>
                                 </div>
 
                                 @php
@@ -607,7 +613,7 @@
                                     </div>
 
                                     <!-- Right Column: Midtrans QRIS Payment Box (Auto-disappear on expiry, zero page reload) -->
-                                    <div class="bg-gradient-to-b from-indigo-50/60 to-white rounded-2xl p-6 border border-indigo-200 text-center space-y-4">
+                                    <div class="bg-gradient-to-b from-indigo-50/60 to-white rounded-2xl p-4 sm:p-6 border border-indigo-200 text-center space-y-4">
                                         <div>
                                             <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">
                                                 Pembayaran Midtrans QRIS
@@ -638,7 +644,7 @@
 
                                         <!-- State 1: Idle -->
                                         <div id="qr_idle_box"
-                                             class="bg-white/80 p-6 rounded-xl border border-dashed border-indigo-200 min-h-[210px] flex items-center justify-center">
+                                             class="bg-white/80 p-4 sm:p-6 rounded-xl border border-dashed border-indigo-200 min-h-[210px] flex items-center justify-center">
                                             <p class="text-xs text-slate-500 max-w-[230px] leading-relaxed">
                                                 Klik tombol "Generate QRIS Midtrans" untuk menampilkan kode QR pembayaran (berlaku selama 2 menit).
                                             </p>
@@ -648,7 +654,7 @@
                                         <div id="qr_active_container" class="hidden pt-1 space-y-3">
                                             <div class="flex flex-col items-center gap-1">
                                                 <span id="qr_provider_label" class="text-[11px] font-bold uppercase tracking-wider text-indigo-700"></span>
-                                                <span id="qr_order_id_label" class="text-[11px] text-slate-500 font-mono"></span>
+                                                <span id="qr_order_id_label" class="text-[11px] text-slate-500 font-mono break-all"></span>
                                             </div>
 
                                             <div class="flex justify-center">
@@ -659,7 +665,7 @@
                                             </div>
 
                                             <div id="qr_code_box"
-                                                 class="bg-white p-4 rounded-xl border border-slate-200 inline-flex items-center justify-center min-w-[220px] min-h-[220px] mx-auto shadow-sm">
+                                                 class="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 inline-flex items-center justify-center w-full max-w-[220px] min-h-[180px] sm:min-h-[220px] mx-auto shadow-sm">
                                             </div>
 
                                             <p class="text-[11px] text-slate-500 leading-relaxed">
@@ -669,7 +675,7 @@
 
                                         <!-- State 3: Expired (QR hidden automatically without refreshing the page) -->
                                         <div id="qr_expired_box"
-                                             class="hidden bg-amber-50 p-6 rounded-xl border border-amber-200 min-h-[180px] flex flex-col items-center justify-center space-y-2">
+                                             class="hidden bg-amber-50 p-4 sm:p-6 rounded-xl border border-amber-200 min-h-[180px] flex flex-col items-center justify-center space-y-2">
                                             <p class="text-xs font-bold text-amber-900">
                                                 Kode QRIS Disembunyikan
                                             </p>
@@ -680,7 +686,7 @@
 
                                         <!-- State 4: Paid (Struk Pembayaran Resmi) -->
                                         <div id="qr_paid_box"
-                                             class="hidden bg-emerald-50/70 p-5 rounded-xl border border-emerald-200 text-left space-y-3">
+                                             class="hidden bg-emerald-50/70 p-4 sm:p-5 rounded-xl border border-emerald-200 text-left space-y-3">
                                             <div class="text-center border-b border-emerald-200 pb-3">
                                                 <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider">
                                                     Struk Pembayaran SudahRusak
@@ -691,28 +697,28 @@
                                             </div>
                                             <div class="space-y-1.5 text-xs">
                                                 <div class="flex justify-between gap-2">
-                                                    <span class="text-slate-600">No. Resi</span>
-                                                    <span id="struk_resi" class="font-bold text-slate-900">#{{ $order->no_resi }}</span>
+                                                    <span class="text-slate-600 shrink-0">No. Resi</span>
+                                                    <span id="struk_resi" class="font-bold text-slate-900 text-right break-all">#{{ $order->no_resi }}</span>
                                                 </div>
                                                 <div class="flex justify-between gap-2">
-                                                    <span class="text-slate-600">ID Transaksi</span>
-                                                    <span id="struk_order_id" class="font-mono font-semibold text-slate-900">-</span>
+                                                    <span class="text-slate-600 shrink-0">ID Transaksi</span>
+                                                    <span id="struk_order_id" class="font-mono font-semibold text-slate-900 text-right break-all">-</span>
                                                 </div>
                                                 <div class="flex justify-between gap-2">
-                                                    <span class="text-slate-600">Customer</span>
-                                                    <span class="font-semibold text-slate-900">{{ $order->nama_customers }}</span>
+                                                    <span class="text-slate-600 shrink-0">Customer</span>
+                                                    <span class="font-semibold text-slate-900 text-right">{{ $order->nama_customers }}</span>
                                                 </div>
                                                 <div class="flex justify-between gap-2">
-                                                    <span class="text-slate-600">Perangkat</span>
+                                                    <span class="text-slate-600 shrink-0">Perangkat</span>
                                                     <span class="font-semibold text-slate-900 text-right">{{ $deviceLabel }}</span>
                                                 </div>
                                                 <div class="flex justify-between gap-2">
-                                                    <span class="text-slate-600">Layanan</span>
+                                                    <span class="text-slate-600 shrink-0">Layanan</span>
                                                     <span id="struk_layanan" class="font-semibold text-slate-900 text-right">-</span>
                                                 </div>
                                                 <div class="flex justify-between gap-2">
-                                                    <span class="text-slate-600">Waktu Bayar</span>
-                                                    <span id="struk_waktu" class="font-semibold text-slate-900">-</span>
+                                                    <span class="text-slate-600 shrink-0">Waktu Bayar</span>
+                                                    <span id="struk_waktu" class="font-semibold text-slate-900 text-right">-</span>
                                                 </div>
                                                 <div class="flex justify-between gap-2 border-t border-emerald-200 pt-2 mt-2 text-sm">
                                                     <span class="font-bold text-emerald-900">Total Dibayar</span>
@@ -765,7 +771,7 @@
                         <img src="{{ asset('images/customer/workshop-utama.jpg') }}"
                              alt="Servis Laptop dan Smartphone SudahRusak"
                              class="w-full h-full min-h-[240px] max-h-[320px] object-cover flex-1" />
-                        <div class="bg-slate-900/90 text-white px-5 py-3 text-xs font-medium flex items-center justify-between">
+                        <div class="bg-slate-900/90 text-white px-4 sm:px-5 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-1">
                             <span>Workshop SudahRusak</span>
                             <span class="text-indigo-300 font-semibold">Laptop & Smartphone</span>
                         </div>
@@ -786,11 +792,11 @@
                 </div>
 
                 <!-- Galeri Servis (Foto Lokal Laptop & HP, Tanpa Icon/Emojis) -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
                     <h3 class="font-bold text-slate-800 mb-4 tracking-wider uppercase text-xs">
                         Galeri Servis
                     </h3>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                         <div class="bg-slate-50 rounded-xl overflow-hidden border border-slate-200 hover:border-indigo-300 transition shadow-sm flex flex-col">
                             <img src="{{ asset('images/customer/servis-laptop.jpg') }}"
                                  alt="Servis dan Perbaikan Laptop"
@@ -842,18 +848,15 @@
                     <div class="w-16 h-1 bg-indigo-500 rounded-full mx-auto mt-2"></div>
                 </div>
 
-                <!-- Big Map Box (Google Maps Embed) -->
-                <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 relative min-h-[300px] sm:min-h-[360px] flex items-center justify-center">
-                    <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126916.03541416972!2d106.92984955!3d-6.2447952!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e698c8c8305c45b%3A0x301576d14fed9d0!2sBekasi%2C%20Jawa%20Barat!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid"
-                        width="100%"
-                        height="360"
-                        style="border:0;"
-                        allowfullscreen=""
-                        loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade"
-                        class="w-full h-80 sm:h-96">
-                    </iframe>
+                <!-- Big Map Box (Interactive In-DOM Map - Fills 100% in all responsive/DPI viewports) -->
+                <div class="relative isolate z-0 w-full h-72 sm:h-80 md:h-96 bg-slate-100 rounded-2xl overflow-hidden shadow-sm border border-slate-200">
+                    <div id="workshop_map" class="relative z-10 w-full h-full"></div>
+                    <a href="https://www.google.com/maps/place/Bekasi,+Jawa+Barat/@-6.2447952,106.992416,12z"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="absolute top-3 right-3 z-20 bg-white/95 hover:bg-white text-indigo-600 hover:text-indigo-700 border border-slate-200 shadow-sm px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+                        Buka di Google Maps
+                    </a>
                 </div>
             </div>
         </section>
@@ -888,7 +891,7 @@
                             Email Resmi
                         </h3>
                         <p class="text-xs text-slate-500 mb-3">Konsultasi & Informasi</p>
-                        <a href="mailto:support@sudahrusak.com" class="text-sm font-bold text-slate-900 hover:text-indigo-600 transition block">
+                        <a href="mailto:support@sudahrusak.com" class="text-sm font-bold text-slate-900 hover:text-indigo-600 transition block break-all">
                             support@sudahrusak.com
                         </a>
                     </div>
@@ -928,9 +931,9 @@
                 buttons.forEach((btn) => {
                     const isActive = Number(btn.getAttribute('data-tab-btn')) === Number(stepNum);
                     if (isActive) {
-                        btn.className = 'py-3.5 px-3 flex items-center justify-center rounded-t-xl text-xs sm:text-sm transition-all cursor-pointer bg-white shadow-sm text-indigo-900 font-bold border-t-2 border-indigo-500';
+                        btn.className = 'py-3 sm:py-3.5 px-2 sm:px-3 flex items-center justify-center rounded-xl sm:rounded-b-none sm:rounded-t-xl text-[11px] sm:text-sm transition-all cursor-pointer bg-white shadow-sm text-indigo-900 font-bold border-t-2 border-indigo-500';
                     } else {
-                        btn.className = 'py-3.5 px-3 flex items-center justify-center rounded-t-xl text-xs sm:text-sm transition-all cursor-pointer bg-indigo-100/40 hover:bg-white/70 text-slate-600 hover:text-indigo-700 font-medium';
+                        btn.className = 'py-3 sm:py-3.5 px-2 sm:px-3 flex items-center justify-center rounded-xl sm:rounded-b-none sm:rounded-t-xl text-[11px] sm:text-sm transition-all cursor-pointer bg-indigo-100/40 hover:bg-white/70 text-slate-600 hover:text-indigo-700 font-medium';
                     }
                 });
 
@@ -947,6 +950,38 @@
             }
 
             document.addEventListener('DOMContentLoaded', function () {
+                const mapContainer = document.getElementById('workshop_map');
+                if (mapContainer && typeof window.L !== 'undefined') {
+                    const workshopLat = -6.2448;
+                    const workshopLng = 106.9924;
+                    const workshopMap = window.L.map(mapContainer, {
+                        scrollWheelZoom: false,
+                    }).setView([workshopLat, workshopLng], 13);
+
+                    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap',
+                    }).addTo(workshopMap);
+
+                    const workshopIcon = window.L.divIcon({
+                        className: 'bg-transparent border-0',
+                        html: '<div style="width:20px;height:20px;background:#4f46e5;border:3px solid #ffffff;border-radius:9999px;box-shadow:0 2px 8px rgba(79,70,229,0.55);"></div>',
+                        iconSize: [20, 20],
+                        iconAnchor: [10, 10],
+                        popupAnchor: [0, -12],
+                    });
+
+                    window.L.marker([workshopLat, workshopLng], { icon: workshopIcon })
+                        .addTo(workshopMap)
+                        .bindPopup('<strong>Workshop SudahRusak</strong><br>Bekasi, Jawa Barat');
+
+                    if (typeof ResizeObserver !== 'undefined') {
+                        new ResizeObserver(function () {
+                            workshopMap.invalidateSize();
+                        }).observe(mapContainer);
+                    }
+                }
+
                 const statusSelect = document.getElementById('status_perbaikan');
                 const biayaDisplay = document.getElementById('biaya_display');
                 const noteBatal = document.getElementById('note_batal');
@@ -1159,7 +1194,7 @@
                                 if (svgEl) {
                                     svgEl.setAttribute('width', '200');
                                     svgEl.setAttribute('height', '200');
-                                    svgEl.classList.add('mx-auto', 'block');
+                                    svgEl.classList.add('mx-auto', 'block', 'max-w-full', 'h-auto');
                                     lastSvgMarkup = qrCodeBox.innerHTML;
                                 }
                             } else if (data.qr_image_url) {
@@ -1168,7 +1203,7 @@
                                 img.alt = 'QRIS Midtrans';
                                 img.width = 200;
                                 img.height = 200;
-                                img.className = 'mx-auto block rounded';
+                                img.className = 'mx-auto block rounded max-w-full h-auto';
                                 qrCodeBox.appendChild(img);
                             }
 
