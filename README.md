@@ -1,58 +1,135 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SudahRusak
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=flat-square&logo=laravel&logoColor=white)
+![Filament](https://img.shields.io/badge/Filament_v3-FDAE4B?style=flat-square&logo=filament&logoColor=black)
+![Livewire](https://img.shields.io/badge/Livewire_3-FB70A9?style=flat-square&logo=livewire&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL_8.4-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
+![Midtrans](https://img.shields.io/badge/Payment-Midtrans-00AEEF?style=flat-square)
 
-## About Laravel
+Platform web layanan jasa perbaikan perangkat teknologi yang dibangun dengan **Laravel**, **Filament v3**, dan **Livewire 3**. **SudahRusak** mengelola seluruh alur servis—mulai dari pelacakan status perbaikan bertahap oleh pelanggan, persetujuan akun staf oleh Super Admin, pengelolaan data master & pesanan, hingga pembayaran online terintegrasi **Midtrans**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Live Demo:** [https://www.sudah-rusak.my.id](https://www.sudah-rusak.my.id)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur Utama
 
-## Learning Laravel
+* **Pelacakan Servis Pelanggan:** Pelanggan dapat melacak progres perbaikan perangkat secara real-time melalui nomor resi/ID pesanan di halaman utama (`/`).
+* **Manajemen Order & Status Bertahap:** Panel admin `/admin` mendukung pembaruan **Status Konfirmasi** dan **Status Order** secara reaktif menggunakan Livewire (`Menunggu Konfirmasi` → `Pengecekan` → `Proses Service` → `Selesai` / `Cancel`).
+* **Integrasi Pembayaran Midtrans:** Pemrosesan pembayaran online dan pembaruan status transaksi otomatis melalui webhook notifikasi (`settlement`).
+* **Akses Berbasis Role & Persetujuan Akun:** Pengguna baru wajib diverifikasi emailnya dan disetujui oleh **Super Admin** (penetapan role dan status `is_acc` / `is_accepted`) melalui modal **Terima** sebelum dapat mengakses panel operasional (dijaga middleware `is_accepted`).
+* **Dashboard Analitik & Data Master:** Ringkasan jumlah servis per tahun, grafik bulanan, serta pengelolaan master `Device`, `Merk`, `Kategori`, `Teknisi`, dan `Harga Master` (khusus Super Admin).
+* **Lokalisasi Bahasa Indonesia:** Seluruh antarmuka Filament, pesan validasi (`lang/id/validation.php`), dan notifikasi autentikasi tersedia dalam Bahasa Indonesia.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Role & Hak Akses
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Modul / Fitur | Pelanggan (Publik) | Teknisi | Admin | Super Admin |
+| :--- | :---: | :---: | :---: | :---: |
+| Landing Page & Lacak Servis (`/`) | ✅ | — | — | — |
+| Pembayaran Online (Midtrans) | ✅ | — | — | — |
+| Autentikasi (Login, Register, Verifikasi Email, Reset Password) | — | ✅ | ✅ | ✅ |
+| Dashboard Ringkasan & Grafik Servis | — | ✅ | ✅ | ✅ |
+| Modul Pesanan (`Orders`) | — | Terbatas | ✅ | ✅ |
+| Modul Transaksi (`Payments`) | — | — | ✅ | ✅ |
+| Daftar Pengguna & Persetujuan Akun (`is_acc`) | — | — | — | ✅ |
+| Modul Teknisi | — | — | ✅ | ✅ |
+| Master Menu (Device, Merk, Kategori, Harga Master) | — | ❌ | ❌ | ✅ |
+| Profil Pengguna (`/profile` / `/admin/profile`) | — | ✅ | ✅ | ✅ |
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Tech Stack
 
-```bash
-composer require laravel/boost --dev
+| Lapisan | Teknologi / Layanan |
+| :--- | :--- |
+| **Backend Framework** | Laravel (PHP) |
+| **Panel Admin & UI Reaktif** | Filament v3, Livewire 3 |
+| **Frontend & Asset** | Tailwind CSS, Vite |
+| **Database** | MySQL v8.4 |
+| **Payment Gateway** | Midtrans |
+| **Hosting & Domain** | Wasmer Edge, DomaiNesia (`sudah-rusak.my.id`) |
 
-php artisan boost:install
-```
+---
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Instalasi Lokal
 
-## Contributing
+1. **Clone repositori dan pasang dependensi**
+   ```bash
+   git clone https://github.com/edvinhdyt/pbw-web-sudah-rusak-kel-4.git
+   cd pbw-web-sudah-rusak-kel-4
+   composer install
+   npm install
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+2. **Konfigurasi file environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan nilai variabel di `.env`:
+   * Koneksi database MySQL lokal (`DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
+   * Kredensial Midtrans Sandbox (`MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION=false`).
+   * Konfigurasi email (`MAIL_*`) untuk verifikasi email dan reset kata sandi.
+   * Bahasa aplikasi (`APP_LOCALE=id`, `APP_FALLBACK_LOCALE=en`).
 
-## Code of Conduct
+3. **Jalankan migrasi, seeder, dan build asset**
+   ```bash
+   php artisan migrate --seed
+   php artisan filament:assets
+   npm run build
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+4. **Jalankan server pengembangan**
+   ```bash
+   php artisan serve
+   ```
+   Buka `http://127.0.0.1:8000` untuk halaman pelanggan dan `http://127.0.0.1:8000/admin` untuk panel admin.
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Route Utama
 
-## License
+| Method | Path | Keterangan |
+| :--- | :--- | :--- |
+| `GET` | `/up` | Health check bawaan Laravel |
+| `GET` | `/` | Landing page & form lacak servis pelanggan |
+| `POST` | `/lacak-service/{id}` | Pengambilan detail & status servis |
+| `POST` | `/lacak-service/{id}/midtrans...` | Endpoint transaksi / callback Midtrans |
+| `GET` | `/dashboard` | Redirect ke panel `/admin` |
+| `GET/PATCH/DELETE` | `/profile` | Manajemen profil (middleware `['auth', 'is_accepted']`) |
+| `ANY` | `/admin/*` | Panel administrasi Filament v3 |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Konfigurasi Produksi (Wasmer Edge & DomaiNesia)
+
+* **Proxy & HTTPS:** `trustProxies(at: '*')` di `bootstrap/app.php` serta `URL::forceScheme('https')` pada environment `production` di `AppServiceProvider` agar Livewire, Filament, dan *signed URL* email bebas dari *mixed content*.
+* **Database MySQL v8.4:** Wasmer Edge menyediakan `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PORT`, dan `DB_PASSWORD` otomatis saat fitur *Enable Database* aktif. Tambahkan `DB_CONNECTION=mysql` di environment variables dan petakan fallback `DB_NAME` → `DB_DATABASE` pada `config/database.php`:
+  ```php
+  'database' => env('DB_DATABASE', env('DB_NAME', 'laravel')),
+  ```
+* **Session & Cache:** Menggunakan `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`, dan `LOG_CHANNEL=stderr`.
+* **Keamanan Webhook Midtrans:** Path `POST` webhook Midtrans dikecualikan dari CSRF melalui `validateCsrfTokens(except: [...])` di `bootstrap/app.php`, dan *Payment Notification URL* diarahkan langsung ke `https://www.sudah-rusak.my.id/<path-webhook>` (hindari domain tanpa `www` agar `POST` tidak gagal akibat redirect).
+
+* **Email Deliverability:** Disarankan menggunakan layanan *transactional email* berbasis HTTP API (Resend, Brevo, atau Mailgun) serta memasang record **SPF**, **DKIM**, dan **DMARC** pada DNS DomaiNesia agar email verifikasi dan reset password tidak masuk ke folder Spam.
+
+---
+
+## Tim Pengembang
+
+**Kelompok 4 — Pos Dukun 66 (PBW)**
+* Muhamad Edvin Hidayat - 4524210054
+* Fatimah - 4524210039
+* Zaidan Dziaulfawwaz - 4524210105
+* Maghfiroh Lisabiliana - 4524210040
+* Belvaria Hendriyani - 4524210078
+* Inna Lutfiah Fatih - 4524210044
+
+---
+
+## Lisensi
+
+Proyek ini dikembangkan untuk keperluan pembelajaran dan layanan web **SudahRusak** oleh Kelompok 4 — Pos Dukun 66.
