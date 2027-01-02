@@ -645,8 +645,8 @@
                                         </div>
 
                                         <!-- State 1: Idle -->
-                                        <div id="qr_idle_box"
-                                             class="bg-white/80 p-4 sm:p-6 rounded-xl border border-dashed border-indigo-200 min-h-[210px] flex items-center justify-center">
+                                        {{-- <div id="qr_idle_box"
+                                             class="bg-white/80 p-4 sm:p-6 rounded-xl border border-dashed border-indigo-200 min-h-[210px] flex items-center justify-center ">
 
                                         <!-- State 2: Active Scannable Midtrans QRIS -->
                                             <div class="flex flex-col items-center gap-1">
@@ -668,7 +668,7 @@
                                             <p class="text-[11px] text-slate-500 leading-relaxed">
                                                 Scan QRIS Midtrans di atas sebelum masa berlaku berakhir.
                                             </p>
-                                        </div>
+                                        </div> --}}
 
                                         <!-- State 3: Expired (QR hidden automatically without refreshing the page) -->
                                         <div id="qr_expired_box"
